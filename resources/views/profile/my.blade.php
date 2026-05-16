@@ -1,859 +1,1028 @@
 <!doctype html>
 <html lang="en" data-bs-theme-mode="system" class="h-full">
 
-<head>
-	<!-- Other head content here -->
-	<meta charset="UTF-8">
-	<meta name="viewport"
-		 content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-	<meta http-equiv="X-UA-Compatible" content="ie=edge">
-	<script src="https://cdn.tailwindcss.com"></script>
-	<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
-	<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
-	<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
-	<link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
-	<title>Dashboard|Profile</title>
-	<script src="https://unpkg.com/alpinejs" defer></script>
-	<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-	<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-	<script src="https://cdn.tiny.cloud/1/ot6e0um59efmqke5zvj35ugpqo1fhsrai2wmwnwwftxua7wz/tinymce/6/tinymce.min.js"
-		   referrerpolicy="origin"></script>
-	@vite(['resources/css/app.css'])
-	<style>
-		.tab-content {
-			display: none;
-		}
+   <head>
+      <!-- Other head content here -->
+      <meta charset="UTF-8">
+      <meta name="viewport"
+         content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+      <meta http-equiv="X-UA-Compatible" content="ie=edge">
+      <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
+      <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
+      <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
+      <link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
+      <title>Dashboard|Profile</title>
+      <script src="https://unpkg.com/alpinejs" defer></script>
+      <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+      <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+      <script src="https://cdn.tiny.cloud/1/ot6e0um59efmqke5zvj35ugpqo1fhsrai2wmwnwwftxua7wz/tinymce/6/tinymce.min.js"
+         referrerpolicy="origin"></script>
+      @vite(['resources/css/app.css'])
+      <style>
+         .tab-content {
+            display: none;
+         }
 
-		.tab-content.active {
-			display: block;
-		}
+         .tab-content.active {
+            display: block;
+         }
 
-		.tab-button {
-			color: gray;
-		}
+         .tab-button {
+            color: gray;
+         }
 
-		.tab-button.active {
-			background-color: #3b82f6;
-			/* Tailwind's blue-500 */
-			color: white;
-			border-radius: 24px;
-		}
+         .tab-button.active {
+            background-color: #3b82f6;
+            /* Tailwind's blue-500 */
+            color: white;
+            border-radius: 24px;
+         }
 
-		#freelancerAnalysisChart {
-			max-width: 600px;
-			margin: 0 auto;
-		}
+         #freelancerAnalysisChart {
+            max-width: 600px;
+            margin: 0 auto;
+         }
 
+         .hide-scrollbar {
+            overflow-x: auto;
+            /* Enable horizontal scrolling */
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+         }
 
-		.hide-scrollbar {
-			overflow-x: auto; /* Enable horizontal scrolling */
-			-ms-overflow-style: none; /* IE and Edge */
-			scrollbar-width: none; /* Firefox */
-		}
+         .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+            /* Chrome, Safari */
+         }
+      </style>
+   </head>
 
-		.hide-scrollbar::-webkit-scrollbar {
-			display: none; /* Chrome, Safari */
-		}
-	</style>
-</head>
+   <body class="h-full bg-gray-300 font-inter" x-data="{ activeTab: localStorage.getItem('activeTab') || 'services' }" x-init="$watch('activeTab', value => localStorage.setItem('activeTab', value))">
+      <section class="mx-auto mb-10">
+         <div class="w-full bg-gray-300">
 
-<body class="h-full bg-gray-200 font-inter" x-data="{ activeTab: localStorage.getItem('activeTab') || 'services' }"
-	 x-init="$watch('activeTab', value => localStorage.setItem('activeTab', value))">
-<section class="mx-auto mb-10">
-	<div class="w-full bg-gray-200">
-		<div id=" dheader"
-			class="sticky top-0 z-50 mx-auto w-full bg-gray-400 bg-opacity-70 px-2 py-5 backdrop-blur-lg transition-all duration-300">
-			<nav class="flex w-full items-center justify-between">
-				<a href="/" class="flex h-14 w-fit items-center px-1 text-lg font-bold md:h-16">
-					<ion-icon class="mx-1 text-3xl" name="chevron-back"></ion-icon>
-					<span class="hidden md:block">Back</span>
-				</a>
+            <header id="header"
+               class="fixed left-0 top-0 z-50 mx-auto ml-[2.5%] mt-3 w-[95%] rounded-xl border border-white/30 bg-white/20 px-8 py-6 backdrop-blur-lg transition-all duration-300">
+               <nav class="flex w-full items-center justify-between">
+                  <div class="h-auto w-16 transition-all duration-300" id="logo">
+                     <a href="/">
+                        <img class="h-auto w-full" src="{{ asset('storage/ui/logo.png') }}" alt="Logo">
+                     </a>
+                  </div>
+                  <div class="relative" x-data="{ open: false }">
+                     <!-- Profile Button -->
+                     <button @click="open = !open"
+                        class="flex h-10 w-10 overflow-hidden rounded-full border-2 border-white shadow-md focus:outline-none">
+                        <img class="h-full w-full object-cover"
+                           src="{{ asset('storage/avatars/' . Auth::user()->photo) }}" alt="Profile">
+                        @if ($unreadCount > 0)
+                           <span
+                              class="absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+                              {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                           </span>
+                        @endif
+                     </button>
 
-				<form method="post" action="/logout" class="block">
-					@csrf
-					<button type="submit"
-						   class="flex w-full items-center rounded-lg bg-red-500 px-2 py-2 text-left text-white">
-						<ion-icon class="mx-2 text-lg font-bold" name="log-out"></ion-icon>
-						LOGOUT
-					</button>
-				</form>
-			</nav>
-		</div>
-		<div class=" px-4 md:px-12 bg-gray-300 py-4">
-			<div class="flex justify-between">
-				<div class="h-24 w-24 overflow-hidden rounded-full bg-gray-300">
-					<img class="h-full w-full object-cover"
-						src="{{ asset('storage/avatars/' . Auth::user()->photo) }}" alt="">
-				</div>
-				<div class="relative">
-					<div class="relative">
-						@if ($unreadCount > 0)
-							<span
-								class="absolute -top-[5px] -right-[5px] bg-red-500 text-white text-xs h-5 w-5 font-bold rounded-full z-10 flex items-center justify-center">
-							   {{ $unreadCount > 9 ? '9+' : $unreadCount }}
-						    </span>
-						@endif
+                     <!-- Dropdown Menu -->
+                     <div x-show="open" @click.away="open = false"
+                        x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0 translate-y-2"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-150"
+                        x-transition:leave-start="opacity-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 translate-y-2"
+                        class="absolute right-0 z-50 mt-2 w-48 rounded-xl border border-white/20 bg-white/90 p-2 shadow-lg backdrop-blur-lg">
 
-						<a href="/messages" class="text-2xl text-blue-600">
-							<ion-icon name="chatbubble-ellipses-outline" size="large"></ion-icon>
-						</a>
-					</div>
-				</div>
-			</div>
-			<div class="flex items-center justify-between">
-				<div>
-					<div class="flex items-baseline">
-						<h2 class="mt-4 text-lg font-bold">{{ Auth::user()->name }}</h2>
-						@if (Auth::user()->verified)
-							<span class="p1 h-4 w-4 items-center text-lg font-bold text-blue-500"><ion-icon
-									name="checkmark-done-circle"></ion-icon> </span>
-						@endif
-						@if (Auth::user()->usertype !== 'admin')
-							@php
-								$bgColor = 'bg-gray-300';
-								if ($averageRating >= 4) {
-								    $bgColor = 'bg-green-300';
-								} elseif ($averageRating >= 3) {
-								    $bgColor = 'bg-yellow-300';
-								} elseif ($averageRating >= 2) {
-								    $bgColor = 'bg-gray-300';
-								} elseif ($averageRating >= 1) {
-								    $bgColor = 'bg-red-200';
-								}
-							@endphp
-							<span
-								class="align-self-baseline {{ $bgColor }} ml-2 flex items-center rounded-md p-1 text-sm text-gray-800">
-                                 {{ $averageRating }} <ion-icon name="star"></ion-icon>
+                        <a href="{{ route('profile') }}"
+                           class="block rounded-lg px-4 py-2 text-gray-800 transition hover:bg-white/30 hover:text-gray-900">Edit
+                           Profile</a>
+                        <a href="{{ route('messages.index') }}"
+                           class="block flex items-center rounded-lg px-4 py-2 text-gray-800 transition hover:bg-white/30 hover:text-gray-900">
+                           Messages
+
+                           @if ($unreadCount > 0)
+                              <span
+                                 class="z-10 ml-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+                                 {{ $unreadCount > 9 ? '9+' : $unreadCount }}
                               </span>
-						@endif
-					</div>
-					<p class="text-sm text-gray-600 flex items-center">
-						<ion-icon name="at"></ion-icon>{{ Auth::user()->username }}</p>
-					<p class="text-sm text-gray-600 flex items-center italic">Joined:
-						&nbsp;{{ Auth::user()->created_at->format('jS M, Y') }}
-
-				</div>
-				<a href="{{ route('profile') }}"
-				   class="mt-4 inline-block rounded-lg bg-blue-300 px-4 py-2 text-center text-white">
-					Edit Profile
-				</a>
-
-			</div>
-		</div>
-	</div>
-	<div class="px-6 py-6 md:px-8">
-		<div class="container relative">
-			<div class="mb-4 overflow-x-auto">
-				@if(Auth::user()->usertype!=='admin')
-
-					<div class="flex whitespace-nowrap hide-scrollbar">
-						@if (Auth::user()->usertype === 'freelancer')
-							<button :class="activeTab === 'services' ? 'tab-button active' : 'tab-button'"
-								   @click="activeTab = 'services'"
-								   class="px-4 py-2 text-sm font-medium text-gray-700">
-								My Services
-							</button>
-							<button :class="activeTab === 'create-service' ? 'tab-button active' : 'tab-button'"
-								   @click="activeTab = 'create-service'"
-								   class="px-4 py-2 text-sm font-medium text-gray-700">
-								Create Service
-							</button>
-							<button :class="activeTab === 'active' ? 'tab-button active' : 'tab-button'"
-								   @click="activeTab = 'active'"
-								   class="px-4 py-2 text-sm font-medium text-gray-700">
-								Active Applications
-							</button>
-						@endif
-						<button :class="activeTab === 'applications' ? 'tab-button active' : 'tab-button'"
-							   @click="activeTab = 'applications'"
-							   class="px-4 py-2 text-sm font-medium text-gray-700">
-							My Applications
-						</button>
-						<button :class="activeTab === 'dashboard' ? 'tab-button active' : 'tab-button'"
-							   @click="activeTab = 'dashboard'"
-							   class="px-4 py-2 text-sm font-medium text-gray-700">
-							Analysis
-						</button>
-					</div>
-
-			</div>
-			@endif
-		</div>
-		@if (session('success'))
-			<x-alert type="success" :message="session('success')" />
-		@endif
-
-		@if (session('error'))
-			<x-alert type="error" :message="session('error')" />
-		@endif
-
-		<!-- Tab content -->
-		@if(Auth::user()->usertype!=='admin')
-			@if (Auth::user()->usertype === 'freelancer')
-				<div id="services-content" :class="activeTab === 'services' ? 'tab-content active' : 'tab-content'"
-					class="mt-4">
-					<h1 class="mb-4 text-2xl font-bold">My Services</h1>
-					<!-- Services content here -->
-					<div class="mx-auto grid grid-cols-1 gap-0.5 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-						@foreach ($services as $service)
-							<!-- Background overlay for the modal -->
-							<div id="dialog-bg-{{ $service->id }}"
-								class="fixed inset-0 hidden bg-gray-500 bg-opacity-90 transition-opacity"
-								aria-hidden="true">
-							</div>
-
-							<!-- Delete confirmation modal -->
-							<div id="dialog-{{ $service->id }}"
-								class="fixed inset-0 z-10 hidden w-screen overflow-y-auto opacity-0 transition-opacity duration-500">
-								<div
-									class="flex min-h-full items-center justify-center p-4 text-center sm:items-center sm:p-0">
-									<div
-										class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
-										<div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
-											<div class="sm:flex sm:items-start">
-												<div
-													class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-													<ion-icon name="warning"
-															class="text-lg text-red-500"></ion-icon>
-												</div>
-												<div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-													<h3 class="text-lg font-medium leading-6 text-gray-900"
-													    id="modal-title">
-														Delete {{ $service->title }}</h3>
-													<div class="mt-2">
-														<p class="text-sm text-gray-500">Are you sure you
-															want
-															to delete
-															this
-															service? This action cannot be undone.</p>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
-											<button type="button"
-												   class="inline-flex w-full justify-center rounded-md border border-transparent bg-red-500 px-4 py-2 text-base font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:ml-3 sm:w-auto sm:text-sm"
-												   onclick="event.preventDefault(); document.getElementById('delete-service-form-{{ $service->id }}').submit();">
-												Delete
-											</button>
-											<form id="delete-service-form-{{ $service->id }}" method="POST"
-												 action="{{ route('services.destroy', $service) }}"
-												 class="hidden">
-												@csrf
-												@method('DELETE')
-											</form>
-											<button type="button"
-												   class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:ml-3 sm:mt-0 sm:w-auto sm:text-sm"
-												   onclick="toggleModal({{ $service->id }})">Cancel
-											</button>
-										</div>
-									</div>
-								</div>
-							</div>
-
-							<!-- Service card -->
-							<div class="relative mb-6 block w-full max-w-md overflow-hidden rounded-lg border bg-white shadow-md sm:max-w-xs">
-								<!-- Service Image -->
-								<img src="{{ asset('storage/services/' . $service->image) }}"
-									alt="{{ $service->title }} image"
-									class="mb-4 h-36 w-full rounded-t-lg object-cover">
-
-								<!-- Overlay for Featured Status -->
-								@if ($service->featured)
-									<div class="absolute left-2 top-2">
-            							<span
-										class="inline-block rounded-lg bg-blue-500 px-2 py-1 text-xs font-medium uppercase text-white">Featured</span>
-									</div>
-								@endif
-
-								<!-- Price Overlay -->
-								<div class="absolute right-2 top-2 bg-green-100 px-2 py-1 rounded-lg shadow-md">
-									<span
-										class="text-sm font-bold text-gray-800">Ksh. {{ number_format($service->price) }}</span>
-								</div>
-
-								<!-- Service Details -->
-								<div class="mb-2 flex items-center justify-between px-4 py-2">
-									<span
-										class="inline-block text-sm font-bold text-gray-800">{{ $service->title }}</span>
-									<a href="/services/{{ $service->id }}/edit"
-									   class="text-gray-500 hover:text-gray-700">
-										<ion-icon name="create" size="small" class="align-middle"></ion-icon>
-									</a>
-								</div>
-
-								<!-- Service Category and Delete Button -->
-								<div class="flex items-center justify-between px-2 pb-4">
-								   <span
-									   class="inline-block rounded-lg bg-blue-500 px-2 py-1 text-xs font-medium uppercase text-white">
-									  {{ $service->category->name }}
-								   </span>
-									<button class="text-red-500 hover:text-red-600 focus:outline-none"
-										   onclick="toggleModal({{ $service->id }})">
-										<ion-icon name="trash"></ion-icon>
-									</button>
-								</div>
-							</div>
-
-						@endforeach
-
-					</div>
-				</div>
-
-				<div id="create-service-content"
-					:class="activeTab === 'create-service' ? 'tab-content active' : 'tab-content'" class="mt-4">
-					<h1 class="mb-4 text-2xl font-bold">Create Service</h1>
-					<!-- Create Service content here -->
-					<form method="POST" action="{{ route('services.store') }}" enctype="multipart/form-data">
-						@csrf
-						<div class="mb-4">
-							<x-label class="block text-sm font-medium text-gray-700" for="title">Title</x-label>
-							<x-input name="title"
-								    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" />
-							<x-form-error name="title"></x-form-error>
-						</div>
-						<div class="mb-4">
-							<x-label class="block text-sm font-medium text-gray-700" for="price">Price</x-label>
-							<x-input type="number" name="price" id="price" placeholder="Price in Ksh."
-								    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" />
-							<x-form-error name="price"></x-form-error>
-						</div>
-
-						<div class="mb-4">
-							<x-label class="block text-sm font-medium text-gray-700" for="category">Category
-							</x-label>
-							<select name="category_id" id="category_id"
-								   class="mt-1 block h-9 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-								@foreach ($categories as $category)
-									<option value="{{ $category->id }}">{{ $category->name }}</option>
-								@endforeach
-							</select>
-
-							<x-form-error name="category_id"></x-form-error>
-						</div>
-
-						<div class="mb-4">
-							<x-label class="block text-sm font-medium text-gray-700" for="details">Description
-							</x-label>
-							<x-textarea name="details"
-									  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm mb-3"></x-textarea>
-							<x-form-error name="details"></x-form-error>
-						</div>
-
-						<div class="flex flex-col items-center justify-center p-2 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50"
-							id="drop-area">
-							<div class="mb-2">
-								<svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 512 512">
-									<rect x="48" y="80" width="416" height="352" rx="48" ry="48" fill="none"
-										 stroke="currentColor" stroke-linejoin="round" stroke-width="32" />
-									<circle cx="336" cy="176" r="32" fill="none" stroke="currentColor"
-										   stroke-miterlimit="10" stroke-width="32" />
-									<path
-										d="M304 335.79l-90.66-90.49a32 32 0 00-43.87-1.3L48 352M224 432l123.34-123.34a32 32 0 0143.11-2L464 368"
-										fill="none" stroke="currentColor" stroke-linecap="round"
-										stroke-linejoin="round" stroke-width="32" />
-								</svg>
-							</div>
-							<p class="mb-1 text-sm text-gray-600">
-								<span class="font-semibold text-blue-600 cursor-pointer" id="upload-trigger">Upload a file</span>
-								or drag and drop
-							</p>
-							<p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
-
-							<input id="file-upload" type="file" name="image" class="hidden" />
-							<p id="file-name" class="text-sm text-gray-600"></p>
-						</div>
-						<x-form-error name="image" />
-						<div class="flex justify-end mt-2">
-							<button type="submit" class="rounded-lg bg-blue-500 px-4 py-2 text-white">Create
-								Service
-							</button>
-						</div>
-					</form>
-
-				</div>
-			@endif
-			<div id="applications-content"
-				:class="activeTab === 'applications' ? 'tab-content active' : 'tab-content'" class="mt-4">
-				<h1 class="mb-4 text-3xl font-bold">My Applications</h1>
-
-				<!-- Applications Grid -->
-				<div class="mx-auto grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-					@foreach ($applications as $application)
-						@php
-							$service = $application->service;
-						@endphp
-
-							<!-- Application Card -->
-						<div class="relative block w-full mx-auto overflow-hidden rounded-lg border border-gray-300 bg-white shadow-lg">
-							<div class="">
-								<!-- Status Badge (Top Right Corner) -->
-								@php
-									$statusClass = '';
-									$statusText = '';
-
-									if ($application->status && $application->client_status) {
-										$statusText = 'Completed';
-										$statusClass = 'text-gray-600 bg-green-200'; // Both true
-									} elseif ($application->status || $application->client_status) {
-										$statusText = 'In Progress'; // Change to whatever fits your logic
-										$statusClass = 'text-gray-600 bg-gradient-to-r from-yellow-200 to-green-200'; // One true
-									} else {
-										$statusText = 'Pending';
-										$statusClass = 'text-gray-600 bg-amber-100'; // None true
-									}
-								@endphp
-
-								<span
-									class="absolute top-2 right-2 text-sm font-semibold px-2 py-1 rounded-md {{ $statusClass }}">
-									{{ $statusText }}
-								</span>
-
-								<!-- Display Service Image -->
-								@if($service->image)
-									<img src="{{ asset('storage/services/' . $service->image) }}"
-										alt="{{ $service->title }}"
-										class="w-full h-36 object-cover rounded-lg rounded-b-none mb-1">
-								@else
-									<div class="w-full h-36 bg-gray-200 rounded-lg flex items-center justify-center text-gray-400">
-										No Image Available
-									</div>
-								@endif
-
-								<!-- Service Title and Price Info -->
-								<div class="px-2 py-2">
-									<span
-										class="text-lg font-semibold text-gray-800">{{ $service->title }}</span>
-									<div class="mb-1 text-sm text-gray-500">
-										<span>Price: Ksh. {{ number_format($service->price) }}</span>
-									</div>
-								</div>
-
-								<!-- View Details Button -->
-								<a href="{{ route('applications.view', $application->id) }}"
-								   class="block mt-2 w-[95%] mb-2 mx-auto text-center bg-blue-600 text-white py-2 rounded-3xl font-medium hover:bg-blue-700 transition-colors">
-									View Details
-								</a>
-							</div>
-						</div>
-					@endforeach
-				</div>
-			</div>
-
-			<div id="dashboard-content" :class="activeTab === 'dashboard' ? 'tab-content active' : 'tab-content'"
-				class="mt-4">
-				<h1 class="mb-4 text-2xl font-bold">Analysis</h1>
-				<!-- Analysis content here -->
-				<div class=" mx-auto ">
-
-					@if(Auth::user()->usertype ==='client')
-						<div class="grid grid-cols-1 gap-6">
-							<div class="grid grid-cols-2 md:grid-cols-4 gap-2">
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full h-auto text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="document-text-outline"
-												class="text-blue-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">My Requests</h3>
-										<p id="requests" class="text-2xl font-bold text-blue-600">18</p>
-									</div>
-								</div>
-								<!-- My Spend Card -->
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full h-auto text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="cash-outline"
-												class="text-purple-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">My Spend</h3>
-										<p id="spending" class="text-2xl font-bold text-purple-600">Ksh
-											45,000</p>
-									</div>
-								</div>
-								<!-- Average Monthly Spend Card -->
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full h-auto  text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="analytics-outline"
-												class="text-green-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">Avg. Monthly Spend</h3>
-										<p id="averageSpend" cla`ss="text-2xl font-bold text-green-600">
-											Ksh
-											15,000</p>
-									</div>
-								</div>
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full  text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="checkmark-done-circle-outline"
-												n class="text-green-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">Completed</h3>
-										<p id="completed" class="text-2xl font-bold text-green-600">
-											19</p>
-									</div>
-								</div>
-							</div>
-						</div>
-					@endif
-					@if (Auth::user()->usertype === 'freelancer')
-
-						<div class="grid grid-cols-1 gap-6">
-							<div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-								<!-- Total Requests Card -->
-								<div id="client-analysis"
-									class="bg-blue-50 shadow-lg rounded-lg p-4 w-full text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="git-compare-outline"
-												class="text-purple-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">Client Requests</h3>
-										<p id="requestCount" class="text-3xl font-bold text-purple-600">2</p>
-										<!-- Client label with bg-blue-300 -->
-									</div>
-								</div>
-								<!-- Completed Requests Card -->
-								<div id="client-analysis"
-									class="bg-blue-50 shadow-lg rounded-lg p-4  w-full text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="checkmark-circle-outline"
-												class="text-green-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">Client Completed</h3>
-										<p id="completedRequests" class="text-3xl font-bold text-green-600">
-											4</p>
-									</div>
-								</div>
-
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full h-auto text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="document-text-outline"
-												class="text-blue-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">My Requests</h3>
-										<p id="applications" class="text-3xl font-bold text-blue-600"></p>
-									</div>
-								</div>
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="checkmark-done-circle-outline"
-												class="text-blue-600 text-2xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">Completed</h3>
-										<p id="myCompletedRequests" class="text-3xl font-bold text-green-600">
-											4</p>
-									</div>
-								</div>
-								<!-- My Spend Card -->
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full h-auto text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="cash-outline"
-												class="text-purple-600 text-3xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">My Spend</h3>
-										<p id="mySpend" class="text-xl font-bold text-purple-600">Ksh
-											45,000</p>
-									</div>
-								</div>
-								<!-- Average Monthly Spend Card -->
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full h-auto text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="analytics-outline"
-												class="text-green-600 text-3xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">Avg. Monthly Spend</h3>
-										<p id="avgSpending" class="text-xl font-bold text-green-600">
-											Ksh
-											15,000</p>
-									</div>
-								</div>
-
-								<!-- Total Services Card -->
-								<div class="bg-white shadow-lg rounded-lg p-2  w-full h-auto text-center">
-									<div class="flex flex-col items-center">
-										<ion-icon name="briefcase-outline"
-												class="text-blue-600 text-3xl mb-2"></ion-icon>
-										<h3 class="text-base font-bold text-gray-700">My Services</h3>
-										<p id="serviceCount" class="text-2xl font-bold text-blue-600">5</p>
-									</div>
-								</div>
-								<!-- Current Month Earnings Card -->
-								<div
-									x-data="{ percentageChange: 0, currentMonthEarnings: 1000 }"
-									x-init="fetch('/my/analysis')
-								   .then(response => response.json())
-								   .then(data => {
-									  percentageChange = data.percentageChange;
-									  currentMonthEarnings = data.currentMonthEarnings;
-								   })"
-									class="bg-white shadow-lg rounded-lg p-4 w-full text-center relative">
-
-									<div class="flex flex-col items-center">
-										<!-- Calendar Icon -->
-										<ion-icon name="calendar-outline"
-												class="text-indigo-600 text-3xl mb-2"></ion-icon>
-
-										<!-- Month Label -->
-										<h3 class="text-base font-bold text-gray-700 mb-1">This Month</h3>
-
-										<!-- Earnings and Percentage Change -->
-										<div class="relative flex items-center justify-center">
-											<!-- Current Month Earnings -->
-											<span id="currentMonthEarnings"
-												 class="text-lg font-semibold text-indigo-600">
-											  Ksh. <span x-text="Number(currentMonthEarnings).toLocaleString('en-KE')"></span>
-											</span>
-
-
-										</div>
-
-										<!-- Percentage Change (Absolute Position) -->
-										<span id="change"
-											 class="text-sm font-semibold px-2 py-1 rounded-lg absolute top-0 right-0 m-0.5"
-											 :class="{
-												 'bg-green-100 text-green-700': percentageChange > 0,
-												 'bg-red-100 text-red-700': percentageChange < 0,
-												 'bg-gray-100 text-gray-700': percentageChange == 0
-											  }">
-											  <span x-text="percentageChange + '%'"></span>
-										   </span>
-
-										<!-- Deduction Notice -->
-										<p class="text-xs text-gray-500 mt-2">*After 10% fee deduction</p>
-									</div>
-								</div>
-
-
-								<!-- Total Earnings Card -->
-								<div class="bg-white shadow-lg rounded-lg p-2 w-full text-center col-span-2 md:col-span-1">
-									<div class="flex flex-col items-center">
-										<ion-icon name="cash-outline"
-												class="text-red-600 text-3xl mb-2"></ion-icon>
-										<h3 class="text-sm font-bold text-gray-700">All-Time Earnings</h3>
-										<p id="totalEarnings" class="text-3xl font-bold text-red-600">Ksh
-											99,000.00</p>
-										<p class="text-xs text-gray-500">*After 10% fee deduction</p>
-										<!-- Deduction notice -->
-									</div>
-								</div>
-							</div>
-							<!-- Bar Chart for Earnings Per Month -->
-							<div class="bg-white shadow-lg rounded-lg p-4">
-								<h3 class="text-xl font-bold text-gray-700 text-center mb-4">Earnings Per
-									Month</h3>
-								<canvas id="earningsChart" width="350" height="200"></canvas>
-							</div>
-						</div>
-					@endif
-
-				</div>
-
-
-			</div>
-
-			<div id="active-content" :class="activeTab === 'active' ? 'tab-content active' : 'tab-content'"
-				class="mt-4">
-				<h1 class="mb-4 text-2xl font-bold">Active Applications</h1>
-				<div class="mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-					@foreach($activeApplications as $activeApplication)
-						<div class="rounded-lg shadow-md overflow-hidden bg-white mb-4 border border-gray-200 transition-shadow duration-300 hover:shadow-lg w-full mx-auto">
-							<div class="h-28 w-full overflow-hidden rounded-t-lg">
-								<img class="h-full w-full object-cover"
-									src="{{ asset('storage/services/'.$activeApplication->service->image) }}"
-									alt="Service Image">
-							</div>
-							<div class="px-3 py-2">
-								<div class="flex items-center mb-1">
-									<ion-icon name="person-circle-outline"
-											class="text-xl text-blue-600"></ion-icon>
-									<p class="flex items-center ml-2 font-semibold text-gray-800 text-sm">{{ $activeApplication->applicant->name }}</p>
-								</div>
-								<div class="flex items-center mb-1">
-									<ion-icon name="mail-outline" class="text-xl text-blue-600"></ion-icon>
-									<p class="flex items-center ml-2 text-gray-600 text-sm">{{ $activeApplication->applicant->email }}</p>
-								</div>
-								<div>
-									@if(!$activeApplication->client_status)
-										<form
-											action="{{ route('applications.update', $activeApplication->id) }}"
-											method="POST">
-											@csrf
-											@method('PATCH')
-											<button type="submit"
-												   class="{{ $activeApplication->status ? 'bg-blue-600 hover:bg-blue-700' : 'bg-green-600 hover:bg-green-700' }} text-white px-4 py-2 rounded-full shadow-md w-full transition-colors duration-200">
-												{{ $activeApplication->status ? 'Mark as Incomplete' : 'Mark as Completed' }}
-											</button>
-										</form>
-									@endif
-								</div>
-							</div>
-						</div>
-
-					@endforeach
-				</div>
-			</div>
-
-		@endif
-		@if(Auth::user()->usertype==='admin')
-			<div>
-				<a href="/admin" class="p-2 py-3 rounded-md bg-blue-500 text-gray-100">Go to Dashboard</a>
-			</div>
-		@endif
-
-	</div>
-</section>
-<x-footer></x-footer>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-
-	@if(Auth::user()->usertype =='freelancer')
-	fetch('/my/analysis')
-		.then(response => {
-			if (!response.ok) {
-				throw new Error('Network response was not ok ' + response.statusText)
-			}
-			return response.json()
-		})
-		.then(data => {
-			// Update Cards
-			document.getElementById('serviceCount').textContent = data.serviceCount
-			document.getElementById('requestCount').textContent = data.requestCount
-			document.getElementById('completedRequests').innerHTML = `${data.completedRequests} <span class="text-sm">of</span> ${data.requestCount}`
-			document.getElementById('myCompletedRequests').innerHTML = `${data.myCompletedRequests} <span class="text-sm">of</span> ${data.applications}`
-			document.getElementById('applications').textContent = data.applications
-			document.getElementById('change').textContent = `${data.percentageChange}%`
-			// Format the total earnings with a Ksh label and proper number format
-			const formattedEarnings = new Intl.NumberFormat('en-KE').format(data.totalEarnings)
-			const formattedSpend = new Intl.NumberFormat('en-Ke').format(data.mySpend)
-			document.getElementById('totalEarnings').textContent = `Ksh. ${formattedEarnings}`
-
-			document.getElementById('mySpend').textContent = `Ksh. ${formattedSpend}`
-			// Calculate current month's earnings
-			const currentMonth = new Date().getMonth() + 1 // JS months are zero-indexed
-			const currentMonthEarnings = data.monthlyEarnings[currentMonth] || 0
-			document.getElementById('currentMonthEarnings').textContent = `Ksh. ${new Intl.NumberFormat('en-KE').format(currentMonthEarnings)}`
-
-			const montlyFormatted = new Intl.NumberFormat('en-KE').format(data.averageSpending)
-
-			document.getElementById('avgSpending').textContent = `Ksh. ${montlyFormatted}`
-
-			// Bar Chart for earnings per month
-			// Extract labels (YYYY-MM) and values
-			const labels = Object.keys(data.monthlyEarnings || {})
-			const values = Object.values(data.monthlyEarnings || {})
-
-			const earningsCtx = document.getElementById('earningsChart').getContext('2d')
-			new Chart(earningsCtx, {
-				type: 'bar',
-				data: {
-					labels,
-					datasets: [
-						{
-							label: 'Earnings per Month (Bar)',
-							data: values,
-							backgroundColor: 'rgba(255, 99, 132, 0.2)',
-							borderColor: 'rgba(255, 99, 132, 1)',
-							borderWidth: 1,
-							type: 'bar',
-							borderRadius: 10,
-							borderSkipped: 'bottom',
-						},
-						{
-							label: 'Earnings per Month (Line)',
-							data: values,
-							borderColor: 'rgba(54, 162, 235, 1)',
-							backgroundColor: 'rgba(156,213,255,0.3)',
-							fill: true,
-							type: 'line',
-							tension: 0.4,
-						},
-					],
-				},
-				options: {
-					scales: { y: { beginAtZero: true } },
-				},
-			})
-
-
-
-		})
-		.catch(error => console.error('Error fetching analysis:', error))
-	@endif
-
-
-	@if(Auth::user()->usertype=='client')
-	fetch('/analysis')
-		.then(response => {
-			if (!response.ok) {
-				throw new Error('Network Error' + response.statusText)
-			}
-			return response.json()
-		})
-		.then(data => {
-			document.getElementById('requests').textContent = data.applications
-			const formattedSpending = new Intl.NumberFormat('en-Ke').format(data.spending)
-			document.getElementById('spending').textContent = `Ksh. ${formattedSpending}`
-			formattedAvgSpending = new Intl.NumberFormat('en-Ke').format(data.averageSpend)
-			document.getElementById('averageSpend').textContent = `Ksh. ${formattedAvgSpending}`
-			document.getElementById('completed').innerHTML = `${data.completed} <span class="text-sm">of</span> ${data.applications}`
-		})
-	@endif
-
-</script>
-
-<script>
-
-	function toggleClient() {
-		const clientAnalysis = document.querySelectorAll('#client-analysis')
-
-		clientAnalysis.classList.add('hidden')
-	}
-
-
-	function toggleModal(serviceId) {
-		const bg = document.getElementById(`dialog-bg-${serviceId}`)
-		const dialog = document.getElementById(`dialog-${serviceId}`)
-		bg.classList.toggle('hidden')
-		dialog.classList.toggle('hidden')
-		setTimeout(() => {
-			dialog.classList.toggle('opacity-0')
-		}, 10)
-	}
-</script>
-<x-scripts></x-scripts>
-
-@if(Auth::user()->usertype =='freelancer')
-	<script>
-		const fileInput = document.getElementById('file-upload')
-		const dropArea = document.getElementById('drop-area')
-		const fileNameDisplay = document.getElementById('file-name')
-		const uploadTrigger = document.getElementById('upload-trigger')
-
-		uploadTrigger.addEventListener('click', () => {
-			fileInput.click()
-		})
-
-		fileInput.addEventListener('change', () => {
-			displayFileName(fileInput.files[0])
-		});
-
-		['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-			dropArea.addEventListener(eventName, preventDefaults, false)
-		})
-
-		function preventDefaults(e) {
-			e.preventDefault()
-			e.stopPropagation()
-		}
-
-		dropArea.addEventListener('drop', handleDrop, false)
-
-		function handleDrop(e) {
-			let dt = e.dataTransfer
-			let files = dt.files
-			fileInput.files = files
-			displayFileName(files[0])
-		}
-
-		function displayFileName(file) {
-			if (file) {
-				fileNameDisplay.textContent = `Selected file: ${file.name}`
-			} else {
-				fileNameDisplay.textContent = ''
-			}
-		}
-
-
-	</script>
-@endif
-</body>
+                           @endif
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                           @csrf
+                           <button type="submit"
+                              class="hover:bg-red/20 w-full rounded-lg px-4 py-2 text-left text-gray-800 transition hover:text-gray-900">Logout</button>
+                        </form>
+                     </div>
+                  </div>
+               </nav>
+            </header>
+
+         </div>
+         <div class="pt-28">
+            <!-- Your page content starts here -->
+         </div>
+
+         <!-- Dropdown Script -->
+         <script>
+            const profileBtn = document.getElementById('profileBtn');
+            const profileMenu = document.getElementById('profileMenu');
+
+            profileBtn.addEventListener('click', () => {
+               profileMenu.classList.toggle('opacity-0');
+               profileMenu.classList.toggle('invisible');
+            });
+
+            // Close dropdown when clicking outside
+            window.addEventListener('click', (e) => {
+               if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+                  profileMenu.classList.add('opacity-0', 'invisible');
+               }
+            });
+         </script>
+
+         <div class="bg-gray-300 px-4 py-4 shadow-md md:px-12">
+            <div class="flex items-start gap-2 md:space-x-3">
+
+               <!-- Profile Photo -->
+               <div class="h-24 w-24 flex-shrink-0 overflow-hidden rounded-full bg-gray-300 shadow-inner">
+                  <img class="h-full w-full object-cover" src="{{ asset('storage/avatars/' . Auth::user()->photo) }}"
+                     alt="Profile Photo">
+               </div>
+
+               <!-- Info -->
+               <div class="flex flex-col justify-center space-y-1 md:mt-0">
+
+                  <!-- Name + Verified + Rating -->
+                  <div class="flex flex-wrap items-center space-x-2">
+                     <h2 class="text-lg font-bold">{{ Auth::user()->name }}</h2>
+
+                     @if (Auth::user()->verified)
+                        <span class="text-lg text-blue-500">
+                           <ion-icon name="checkmark-done-circle"></ion-icon>
+                        </span>
+                     @endif
+
+                     @if (Auth::user()->usertype !== 'admin')
+                        @php
+                           $bgColor = 'bg-gray-300';
+                           if ($averageRating >= 4) {
+                               $bgColor = 'bg-green-300';
+                           } elseif ($averageRating >= 3) {
+                               $bgColor = 'bg-yellow-300';
+                           } elseif ($averageRating >= 2) {
+                               $bgColor = 'bg-gray-300';
+                           } elseif ($averageRating >= 1) {
+                               $bgColor = 'bg-red-200';
+                           }
+                        @endphp
+                        <span
+                           class="{{ $bgColor }} flex items-center rounded-md px-2 py-1 text-sm font-semibold text-gray-800">
+                           {{ $averageRating }} <ion-icon name="star"></ion-icon>
+                        </span>
+                     @endif
+                  </div>
+
+                  <!-- Username + Join Date -->
+                  <div class="flex flex-col items-start space-y-1 text-sm text-gray-600">
+                     <p class="flex items-center space-x-1">
+                        <ion-icon name="at" class="text-gray-500"></ion-icon>
+                        <span>{{ Auth::user()->username }}</span>
+                     </p>
+                     <p class="italic">
+                        Joined: {{ Auth::user()->created_at->format('jS M, Y') }}
+                     </p>
+                  </div>
+
+               </div>
+            </div>
+         </div>
+
+         </div>
+
+         </div>
+         <div class="px-6 py-6 md:px-8">
+            <div class="sticky top-0 z-30 w-full  bg-none backdrop-blur-md">
+               <div class="mx-auto max-w-7xl px-2 sm:px-4">
+                  <div class="flex items-center justify-center py-5">
+
+                     @if (Auth::user()->usertype !== 'admin')
+                        <div
+                           class="mx-auto flex w-full max-w-2xl items-center justify-between gap-1 rounded-full bg-slate-100 p-1.5 shadow-inner">
+
+                           @if (Auth::user()->usertype === 'freelancer')
+                              <button @click="activeTab = 'services'"
+                                 :class="activeTab === 'services' ?
+                                     'bg-slate-900 text-white font-black shadow-md shadow-slate-900/20' :
+                                     'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 font-semibold'"
+                                 class="inline-flex flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 py-2 text-[10px] uppercase tracking-wider outline-none transition-all duration-200 ease-out sm:flex-row sm:px-4 sm:text-xs">
+                                 <ion-icon name="briefcase-outline" class="text-base sm:text-sm"></ion-icon>
+                                 <span class="hidden sm:inline">My Services</span>
+                                 <span class="inline text-[9px] font-bold tracking-tight sm:hidden">Services</span>
+                              </button>
+
+                              <button @click="activeTab = 'create-service'"
+                                 :class="activeTab === 'create-service' ?
+                                     'bg-slate-900 text-white font-black shadow-md shadow-slate-900/20' :
+                                     'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 font-semibold'"
+                                 class="inline-flex flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 py-2 text-[10px] uppercase tracking-wider outline-none transition-all duration-200 ease-out sm:flex-row sm:px-4 sm:text-xs">
+                                 <ion-icon name="add-circle-outline" class="text-base sm:text-sm"></ion-icon>
+                                 <span class="hidden sm:inline">Create</span>
+                                 <span class="inline text-[9px] font-bold tracking-tight sm:hidden">Create</span>
+                              </button>
+
+                              <button @click="activeTab = 'active'"
+                                 :class="activeTab === 'active' ?
+                                     'bg-slate-900 text-white font-black shadow-md shadow-slate-900/20' :
+                                     'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 font-semibold'"
+                                 class="inline-flex flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 py-2 text-[10px] uppercase tracking-wider outline-none transition-all duration-200 ease-out sm:flex-row sm:px-4 sm:text-xs">
+                                 <ion-icon name="hourglass-outline" class="text-base sm:text-sm"></ion-icon>
+                                 <span class="hidden sm:inline">Active Jobs</span>
+                                 <span class="inline text-[9px] font-bold tracking-tight sm:hidden">Active</span>
+                              </button>
+                           @endif
+
+                           <button @click="activeTab = 'applications'"
+                              :class="activeTab === 'applications' ?
+                                  'bg-slate-900 text-white font-black shadow-md shadow-slate-900/20' :
+                                  'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 font-semibold'"
+                              class="inline-flex flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 py-2 text-[10px] uppercase tracking-wider outline-none transition-all duration-200 ease-out sm:flex-row sm:px-4 sm:text-xs">
+                              <ion-icon name="document-text-outline" class="text-base sm:text-sm"></ion-icon>
+                              <span class="hidden sm:inline">Applications</span>
+                              <span class="inline text-[9px] font-bold tracking-tight sm:hidden">Apply</span>
+                           </button>
+
+                           <button @click="activeTab = 'dashboard'"
+                              :class="activeTab === 'dashboard' ?
+                                  'bg-slate-900 text-white font-black shadow-md shadow-slate-900/20' :
+                                  'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 font-semibold'"
+                              class="inline-flex flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 py-2 text-[10px] uppercase tracking-wider outline-none transition-all duration-200 ease-out sm:flex-row sm:px-4 sm:text-xs">
+                              <ion-icon name="pie-chart-outline" class="text-base sm:text-sm"></ion-icon>
+                              <span class="hidden sm:inline">Analysis</span>
+                              <span class="inline text-[9px] font-bold tracking-tight sm:hidden">Stats</span>
+                           </button>
+
+                        </div>
+                     @endif
+
+                  </div>
+               </div>
+            </div>
+            @if (session('success'))
+               <x-alert type="success" :message="session('success')" />
+            @endif
+
+            @if (session('error'))
+               <x-alert type="error" :message="session('error')" />
+            @endif
+
+            <!-- Tab content -->
+            @if (Auth::user()->usertype !== 'admin')
+               @if (Auth::user()->usertype === 'freelancer')
+                  <div id="services-content" x-show="activeTab === 'services'"
+                     class="mx-auto mt-8 max-w-7xl space-y-8 px-4">
+
+                     <div class="mb-6 flex items-center justify-between">
+                        <h1 class="text-3xl font-black tracking-tight text-slate-900">My Listings</h1>
+                        <button @click="activeTab = 'create-service'"
+                           class="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-indigo-200">
+                           <ion-icon name="add-outline" class="text-lg"></ion-icon>
+                           Add New
+                        </button>
+                     </div>
+
+                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        @foreach ($services as $service)
+                           <div
+                              class="group overflow-hidden rounded-[2.5rem] border border-white bg-white/80 shadow-xl shadow-slate-200/50 backdrop-blur-md transition-all duration-300">
+
+                              {{-- Image & Badges --}}
+                              <div class="relative h-40 w-full overflow-hidden">
+                                 <img src="{{ asset('storage/services/' . $service->image) }}"
+                                    alt="{{ $service->title }}"
+                                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
+
+                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+
+                                 @if ($service->featured)
+                                    <span
+                                       class="absolute left-4 top-4 rounded-full bg-blue-600 px-3 py-1 text-[8px] font-black uppercase tracking-widest text-white shadow-lg">
+                                       Featured
+                                    </span>
+                                 @endif
+
+                                 <span
+                                    class="absolute bottom-4 right-4 rounded-xl border border-white/30 bg-white/20 px-3 py-1 text-xs font-black text-white backdrop-blur-md">
+                                    Ksh {{ number_format($service->price) }}
+                                 </span>
+                              </div>
+
+                              {{-- Card Content --}}
+                              <div class="p-6">
+                                 <p class="mb-1 text-[10px] font-black uppercase tracking-widest text-indigo-600">
+                                    {{ $service->category->name }}
+                                 </p>
+                                 <h2 class="mb-6 truncate text-lg font-black leading-tight text-slate-900">
+                                    {{ $service->title }}
+                                 </h2>
+
+                                 {{-- Action Footer --}}
+                                 <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                                    <a href="/services/{{ $service->id }}/edit"
+                                       class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-50 py-3 text-[10px] font-black uppercase tracking-widest text-slate-600 transition-colors hover:bg-slate-100">
+                                       <ion-icon name="create-outline" class="text-lg"></ion-icon>
+                                       Edit
+                                    </a>
+
+                                    <button onclick="toggleModal({{ $service->id }})"
+                                       class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-500 transition-all hover:bg-rose-500 hover:text-white">
+                                       <ion-icon name="trash-outline" class="text-lg"></ion-icon>
+                                    </button>
+                                 </div>
+                              </div>
+                           </div>
+                        @endforeach
+                     </div>
+                  </div>
+
+                  <div id="create-service-content" x-show="activeTab === 'create-service'"
+                     class="mx-auto mt-8 max-w-5xl px-4">
+
+                     <div class="mb-8">
+                        <h1 class="text-3xl font-black tracking-tight text-slate-900">Create New Service</h1>
+                        <p class="text-sm text-slate-500">Fill in the details to list your new offering on FCS.</p>
+                     </div>
+
+                     <form method="POST" action="{{ route('services.store') }}" enctype="multipart/form-data"
+                        class="rounded-[2.5rem] border border-white bg-white/80 p-8 shadow-2xl backdrop-blur-xl md:p-12">
+                        @csrf
+
+                        <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+                           {{-- Left Column: Basic Info --}}
+                           <div class="space-y-6">
+                              <div>
+                                 <x-label
+                                    class="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400"
+                                    for="title">Service Title</x-label>
+                                 <x-input name="title" placeholder="e.g. Professional Web Development"
+                                    class="w-full rounded-2xl border-slate-100 bg-slate-50/50 px-4 py-3 transition-all focus:border-indigo-500 focus:ring-indigo-500" />
+                                 <x-form-error name="title" class="mt-1 text-xs" />
+                              </div>
+
+                              <div class="grid grid-cols-2 gap-4">
+                                 <div>
+                                    <x-label
+                                       class="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400"
+                                       for="price">Price (Ksh)</x-label>
+                                    <x-input type="number" name="price" id="price" placeholder="5000"
+                                       class="w-full rounded-2xl border-slate-100 bg-slate-50/50 px-4 py-3" />
+                                    <x-form-error name="price" class="mt-1 text-xs" />
+                                 </div>
+                                 <div>
+                                    <x-label
+                                       class="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400"
+                                       for="category">Category</x-label>
+                                    <select name="category_id" id="category_id"
+                                       class="h-[50px] w-full rounded-2xl border-slate-100 bg-slate-50/50 px-4 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                       @foreach ($categories as $category)
+                                          <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                       @endforeach
+                                    </select>
+                                    <x-form-error name="category_id" class="mt-1 text-xs" />
+                                 </div>
+                              </div>
+
+                              <div>
+                                 <x-label
+                                    class="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400"
+                                    for="details">Detailed Description</x-label>
+                                 <x-textarea name="details" placeholder="Describe what you offer in detail..."
+                                    class="min-h-[150px] w-full rounded-2xl border-slate-100 bg-slate-50/50 px-4 py-3"></x-textarea>
+                                 <x-form-error name="details" class="mt-1 text-xs" />
+                              </div>
+                           </div>
+
+                           {{-- Right Column: Media Upload --}}
+                           <div class="flex flex-col">
+                              <x-label
+                                 class="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">Cover
+                                 Image</x-label>
+
+                              <div id="drop-area"
+                                 class="group flex flex-1 flex-col items-center justify-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-slate-50/30 p-8 transition-all hover:border-indigo-400 hover:bg-indigo-50/30">
+
+                                 <div
+                                    class="mb-4 rounded-2xl bg-white p-4 shadow-sm transition-transform group-hover:scale-110">
+                                    <ion-icon name="cloud-upload-outline" class="text-3xl text-indigo-600"></ion-icon>
+                                 </div>
+
+                                 <p class="text-center text-sm text-slate-600">
+                                    <span class="cursor-pointer font-black text-indigo-600" id="upload-trigger">Click
+                                       to upload</span><br>
+                                    or drag and drop cover photo
+                                 </p>
+                                 <p class="mt-2 text-[10px] uppercase tracking-tighter text-slate-400">PNG, JPG up to
+                                    10MB</p>
+
+                                 <input id="file-upload" type="file" name="image" class="hidden"
+                                    accept="image/*" />
+                                 <p id="file-name" class="mt-4 text-xs font-bold text-indigo-600"></p>
+                              </div>
+                              <x-form-error name="image" class="mt-2 text-xs" />
+
+                              <div class="mt-8 flex items-center justify-end">
+                                 <button type="submit"
+                                    class="w-full rounded-2xl bg-slate-900 px-10 py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-xl shadow-slate-200 transition-all hover:-translate-y-1 hover:bg-indigo-600 active:scale-95 md:w-auto">
+                                    Publish Service
+                                 </button>
+                              </div>
+                           </div>
+                        </div>
+                     </form>
+                  </div>
+               @endif
+               <div id="applications-content" x-show="activeTab === 'applications'"
+                  class="mx-auto mt-8 max-w-7xl space-y-8 px-4">
+
+                  <div class="mb-6 flex items-center justify-between">
+                     <h1 class="text-3xl font-black tracking-tight text-slate-900">My Applications</h1>
+                     <span
+                        class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-600">
+                        {{ $applications->count() }} Total
+                     </span>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                     @foreach ($applications as $application)
+                        @php
+                           $service = $application->service;
+
+                           // Logic for Dynamic Status Badges
+                           if ($application->status && $application->client_status) {
+                               $statusText = 'Completed';
+                               $statusColor = 'bg-emerald-500 text-white';
+                           } elseif ($application->status || $application->client_status) {
+                               $statusText = 'In Progress';
+                               $statusColor = 'bg-blue-600 text-white';
+                           } else {
+                               $statusText = 'Pending';
+                               $statusColor = 'bg-amber-400 text-slate-900';
+                           }
+                        @endphp
+
+                        <div
+                           class="group relative overflow-hidden rounded-[2.5rem] border border-white bg-white/80 shadow-xl shadow-slate-200/50 backdrop-blur-md transition-all duration-300 hover:-translate-y-1">
+
+                           {{-- Status Badge (Floating Glass Design) --}}
+                           <div class="absolute right-4 top-4 z-20">
+                              <span
+                                 class="{{ $statusColor }} rounded-xl px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.15em] shadow-lg">
+                                 {{ $statusText }}
+                              </span>
+                           </div>
+
+                           {{-- Image Section with Gradient Overlay --}}
+                           <div class="relative h-44 w-full overflow-hidden">
+                              @if ($service->image)
+                                 <img src="{{ asset('storage/services/' . $service->image) }}"
+                                    alt="{{ $service->title }}"
+                                    class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110">
+                              @else
+                                 <div
+                                    class="flex h-full w-full items-center justify-center bg-slate-100 text-slate-400">
+                                    <ion-icon name="image-outline" class="text-4xl"></ion-icon>
+                                 </div>
+                              @endif
+                              <div
+                                 class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent">
+                              </div>
+
+                              {{-- Floating Price Tag --}}
+                              <div class="absolute bottom-4 left-6">
+                                 <p class="text-[10px] font-bold uppercase tracking-widest text-white/70">Budget</p>
+                                 <p class="text-xl font-black text-white">Ksh {{ number_format($service->price) }}</p>
+                              </div>
+                           </div>
+
+                           {{-- Content Section --}}
+                           <div class="p-6">
+                              <h3
+                                 class="mb-4 line-clamp-2 min-h-[3rem] text-lg font-black leading-tight text-slate-900">
+                                 {{ $service->title }}
+                              </h3>
+
+                              <div class="flex flex-col gap-3">
+                                 <a href="{{ route('applications.view', $application->id) }}"
+                                    class="group/btn relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-slate-900 py-4 text-xs font-black uppercase tracking-[0.2em] text-white transition-all hover:bg-indigo-600 hover:shadow-xl hover:shadow-indigo-200">
+                                    <span>View Project</span>
+                                    <ion-icon name="arrow-forward-outline"
+                                       class="text-lg transition-transform group-hover/btn:translate-x-1"></ion-icon>
+                                 </a>
+                              </div>
+                           </div>
+                        </div>
+                     @endforeach
+                  </div>
+               </div>
+               <div id="dashboard-content" x-data="dashboardManager()" x-init="init()"
+                  x-show="activeTab === 'dashboard'" class="mx-auto mt-8 max-w-7xl space-y-8 px-4" x-cloak>
+
+                  <!-- ========================================== -->
+                  <!--  FREELANCER DASHBOARD VIEW CONTENT         -->
+                  <!-- ========================================== -->
+                  @if (Auth::user()->usertype === 'freelancer')
+                     <div class="space-y-8">
+                        <!-- Counter Grid -->
+                        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                           <div class="rounded-[2rem] border border-slate-100 bg-white p-5 shadow-sm">
+                              <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400">Client
+                                 Requests</h3>
+                              <p class="mt-1 text-2xl font-black text-slate-900" x-text="stats.clientRequestsCount">
+                              </p>
+                           </div>
+                           <div class="rounded-[2rem] border border-slate-100 bg-white p-5 shadow-sm">
+                              <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400">My Requests
+                              </h3>
+                              <p class="mt-1 text-2xl font-black text-slate-900" x-text="stats.myRequestsCount"></p>
+                           </div>
+                           <div class="rounded-[2rem] border border-slate-100 bg-white p-5 shadow-sm">
+                              <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400">Client Done
+                              </h3>
+                              <p class="mt-1 text-2xl font-black text-slate-900">
+                                 <span x-text="stats.clientCompletedCount"></span>
+                                 <span class="text-xs font-normal text-slate-400">of</span>
+                                 <span x-text="stats.clientRequestsCount"></span>
+                              </p>
+                           </div>
+                           <div class="rounded-[2rem] border border-slate-100 bg-white p-5 shadow-sm">
+                              <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400">My Done</h3>
+                              <p class="mt-1 text-2xl font-black text-slate-900">
+                                 <span x-text="stats.myCompletedCount"></span>
+                                 <span class="text-xs font-normal text-slate-400">of</span>
+                                 <span x-text="stats.myRequestsCount"></span>
+                              </p>
+                           </div>
+                        </div>
+
+                        <!-- Financial Metrics Grid -->
+                        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                           <div class="rounded-[2.5rem] border border-slate-100 bg-white p-8 shadow-xl">
+                              <div class="mb-4 flex items-center justify-between">
+                                 <h3 class="text-xs font-black uppercase tracking-widest text-slate-400">Current Month
+                                 </h3>
+                                 <span
+                                    :class="stats.percentageChange >= 0 ? 'text-emerald-600 bg-emerald-50' :
+                                        'text-rose-600 bg-rose-50'"
+                                    class="rounded-full px-3 py-1 text-xs font-bold"
+                                    x-text="(stats.percentageChange >= 0 ? '+' : '') + stats.percentageChange + '%'">
+                                 </span>
+                              </div>
+                              <p class="text-3xl font-black text-slate-900"
+                                 x-text="formatCurrency(stats.currentMonthEarnings)"></p>
+                              <p class="mt-2 text-[10px] font-medium text-slate-400">*Net after platform fees</p>
+                           </div>
+
+                           <div class="rounded-[2.5rem] bg-slate-900 p-8 text-white shadow-2xl lg:col-span-2">
+                              <h3 class="text-xs font-black uppercase tracking-widest text-slate-400">All-Time Revenue
+                              </h3>
+                              <p class="mt-4 text-5xl font-black" x-text="formatCurrency(stats.allTimeEarnings)"></p>
+                           </div>
+                        </div>
+                     </div>
+                  @endif
+
+                  <!-- ========================================== -->
+                  <!--  CLIENT DASHBOARD VIEW CONTENT            -->
+                  <!-- ========================================== -->
+                  @if (Auth::user()->usertype === 'client')
+                     <div class="space-y-8">
+                        <!-- Client Core Metric Row -->
+                        <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                           <div class="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
+                              <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Project
+                                 Requests</h3>
+                              <p class="mt-2 text-3xl font-black text-slate-900" x-text="clientStats.applications">
+                              </p>
+                           </div>
+                           <div class="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
+                              <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400">Completed
+                                 Orders</h3>
+                              <p class="mt-2 text-3xl font-black text-slate-900">
+                                 <span x-text="clientStats.completed"></span>
+                                 <span class="text-sm font-normal text-slate-400"> out of </span>
+                                 <span x-text="clientStats.applications"></span>
+                              </p>
+                           </div>
+                           <div
+                              class="col-span-2 rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm lg:col-span-1">
+                              <h3 class="text-[10px] font-black uppercase tracking-widest text-slate-400">Average Value
+                                 / Order</h3>
+                              <p class="mt-2 text-3xl font-black text-blue-600"
+                                 x-text="formatCurrency(clientStats.averageSpend)"></p>
+                           </div>
+                        </div>
+
+                        <!-- Financial Metrics Grid -->
+                        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                           <div class="rounded-[2.5rem] border border-slate-100 bg-white p-8 shadow-xl">
+                              <div class="mb-4 flex items-center justify-between">
+                                 <h3 class="text-xs font-black uppercase tracking-widest text-slate-400">Monthly
+                                    Spending</h3>
+                                 <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-600">Active
+                                    Cycle</span>
+                              </div>
+                              <p class="text-3xl font-black text-slate-900"
+                                 x-text="formatCurrency(clientStats.currentMonthEarnings)"></p>
+                              <p class="mt-2 text-[10px] font-medium text-slate-400">*Total project spend this calendar
+                                 month</p>
+                           </div>
+
+                           <div class="rounded-[2.5rem] bg-slate-900 p-8 text-white shadow-2xl lg:col-span-2">
+                              <h3 class="text-xs font-black uppercase tracking-widest text-slate-400">All-Time Total
+                                 Investment</h3>
+                              <p class="mt-4 text-5xl font-black" x-text="formatCurrency(clientStats.spending)"></p>
+                           </div>
+                        </div>
+                     </div>
+                  @endif
+
+                  <!-- ========================================== -->
+                  <!--  SHARED HISTORICAL ANALYTICS GRAPH CHART   -->
+                  <!-- ========================================== -->
+                  <div class="rounded-[2.5rem] border border-slate-100 bg-white p-8 shadow-xl">
+                     <div class="mb-6 flex items-center justify-between">
+                        <div>
+                           <h3 class="text-lg font-black tracking-tight text-slate-900">Activity History</h3>
+                           <p class="text-xs text-slate-400">Timeline performance analytics overview</p>
+                        </div>
+
+                        <div class="relative" x-show="availableYears.length > 0">
+                           <select x-model="selectedYear" @change="filterAndRender()"
+                              class="appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-4 pr-10 text-xs font-bold text-slate-700 outline-none transition-all hover:bg-slate-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                              <template x-for="year in availableYears" :key="year">
+                                 <option :value="year" x-text="year"></option>
+                              </template>
+                           </select>
+                        </div>
+                     </div>
+
+                     <div class="relative h-[320px]">
+                        <canvas id="earningsChart"></canvas>
+                     </div>
+                  </div>
+               </div>
+
+               <div id="active-content" x-show="activeTab === 'active'" class="mx-auto mt-8 max-w-7xl px-4">
+
+                  <div class="mb-6 flex items-center justify-between">
+                     <h1 class="text-3xl font-black tracking-tight text-slate-900">Active Projects</h1>
+                     @php
+                        // Filter the collection to count specific states
+                        $completedCount = $activeApplications
+                            ->where('status', true)
+                            ->where('client_status', true)
+                            ->count();
+                        $ongoingCount = $activeApplications->where('client_status', false)->count();
+                     @endphp
+
+                     <div class="flex items-center gap-3">
+                        {{-- Completed Badge --}}
+                        @if ($completedCount > 0)
+                           <span
+                              class="rounded-full border border-emerald-200 bg-emerald-100 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">
+                              {{ $completedCount }} Finished
+                           </span>
+                        @endif
+
+                        {{-- Ongoing Badge --}}
+                        <span
+                           class="rounded-full border border-blue-200 bg-blue-100 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-blue-700">
+                           {{ $ongoingCount }} Ongoing
+                        </span>
+                     </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                     @foreach ($activeApplications as $activeApplication)
+                        <div
+                           class="group overflow-hidden rounded-[2rem] border border-white bg-white/70 shadow-xl shadow-slate-200/50 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
+
+                           {{-- Service Image with Overlay Gradient --}}
+                           <div class="relative h-32 w-full overflow-hidden">
+                              <img
+                                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                 src="{{ asset('storage/services/' . $activeApplication->service->image) }}"
+                                 alt="Service Image">
+                              <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+
+                              {{-- Price/Status Floating Tag --}}
+                              <div class="absolute bottom-3 left-3">
+                                 <p class="text-xs font-bold tracking-tight text-white">
+                                    {{ $activeApplication->service->title }}
+                                 </p>
+                              </div>
+                           </div>
+
+                           {{-- Card Content --}}
+                           <div class="p-5">
+                              <div class="mb-6 space-y-3">
+                                 {{-- Applicant Info --}}
+                                 <div class="flex items-center gap-3">
+                                    <div
+                                       class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100">
+                                       <ion-icon name="person-outline" class="text-slate-600"></ion-icon>
+                                    </div>
+                                    <div>
+                                       <p class="text-xs font-black leading-none text-slate-900">
+                                          {{ $activeApplication->applicant->name }}</p>
+                                       <p class="w-32 truncate text-[10px] font-medium text-slate-500">
+                                          {{ $activeApplication->applicant->email }}</p>
+                                    </div>
+                                 </div>
+                              </div>
+
+                              {{-- Action Button --}}
+                              <div>
+                                 @if (!$activeApplication->client_status)
+                                    <form action="{{ route('applications.update', $activeApplication->id) }}"
+                                       method="POST">
+                                       @csrf
+                                       @method('PATCH')
+                                       <button type="submit"
+                                          class="{{ $activeApplication->status
+                                              ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                              : 'bg-indigo-600 text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-indigo-300' }} flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-widest transition-all duration-200">
+
+                                          <ion-icon
+                                             name="{{ $activeApplication->status ? 'refresh-outline' : 'checkmark-circle-outline' }}"
+                                             class="text-lg"></ion-icon>
+                                          {{ $activeApplication->status ? 'Mark Incomplete' : 'Complete Task' }}
+                                       </button>
+                                    </form>
+                                 @else
+                                    <div
+                                       class="w-full rounded-2xl border border-emerald-100 bg-emerald-50 py-3 text-center text-emerald-600">
+                                       <span
+                                          class="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest">
+                                          <ion-icon name="shield-checkmark" class="text-lg"></ion-icon>
+                                          Client Verified
+                                       </span>
+                                    </div>
+                                 @endif
+                              </div>
+                           </div>
+                        </div>
+                     @endforeach
+                  </div>
+               </div>
+         </div>
+         @endif
+         @if (Auth::user()->usertype === 'admin')
+            <div>
+               <a href="/admin" class="rounded-md bg-blue-500 p-2 py-3 text-gray-100">Go to Dashboard</a>
+            </div>
+         @endif
+
+         </div>
+      </section>
+      <x-footer></x-footer>
+      <x-scripts></x-scripts>
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <script>
+         function dashboardManager() {
+            return {
+               insightsChartInstance: null,
+               rawMonthlyData: {},
+               availableYears: [],
+               selectedYear: '',
+
+               // Freelancer Data Properties Block
+               stats: {
+                  clientRequestsCount: 0,
+                  myRequestsCount: 0,
+                  clientCompletedCount: 0,
+                  myCompletedCount: 0,
+                  allTimeEarnings: 0,
+                  currentMonthEarnings: 0,
+                  percentageChange: 0
+               },
+
+               // Client Data Properties Block
+               clientStats: {
+                  applications: 0,
+                  completed: 0,
+                  spending: 0,
+                  averageSpend: 0,
+                  currentMonthEarnings: 0
+               },
+
+               formatCurrency(value) {
+                  return new Intl.NumberFormat('en-KE', {
+                     style: 'currency',
+                     currency: 'KES',
+                     maximumFractionDigits: 0
+                  }).format(value || 0);
+               },
+
+               init() {
+                  const userType = "{{ Auth::user()->usertype }}";
+                  const routeEndpoint = userType === 'freelancer' ? '/my/analysis' : '/analysis';
+
+                  fetch(routeEndpoint)
+                     .then(res => {
+                        if (!res.ok) throw new Error("Dashboard telemetry fetch failed.");
+                        return res.json();
+                     })
+                     .then(data => {
+                        // Cache shared global data indicators
+                        this.rawMonthlyData = data.monthlyEarnings ?? {};
+
+                        if (userType === 'freelancer') {
+                           this.stats.clientRequestsCount = data.clientRequestsCount ?? 0;
+                           this.stats.myRequestsCount = data.myRequestsCount ?? 0;
+                           this.stats.clientCompletedCount = data.clientCompletedCount ?? 0;
+                           this.stats.myCompletedCount = data.myCompletedCount ?? 0;
+                           this.stats.allTimeEarnings = data.allTimeEarnings ?? 0;
+                           this.stats.percentageChange = data.percentageChange ?? 0;
+
+                           const currentYearMonthStr = new Date().toISOString().slice(0, 7);
+                           this.stats.currentMonthEarnings = data.monthlyEarnings ? (data.monthlyEarnings[
+                              currentYearMonthStr] ?? 0) : 0;
+                        } else {
+                           // Client metrics injection mapping
+                           this.clientStats.applications = data.applications ?? 0;
+                           this.clientStats.completed = data.completed ?? 0;
+                           this.clientStats.spending = data.spending ?? 0;
+                           this.clientStats.averageSpend = data.averageSpend ?? 0;
+                           this.clientStats.currentMonthEarnings = data.currentMonthEarnings ?? 0;
+                        }
+
+                        // Extract unique years chronologically
+                        const yearsSet = new Set();
+                        Object.keys(this.rawMonthlyData).forEach(period => {
+                           const year = period.split('-')[0];
+                           if (year) yearsSet.add(year);
+                        });
+
+                        if (yearsSet.size === 0) yearsSet.add(new Date().getFullYear().toString());
+                        this.availableYears = Array.from(yearsSet).sort((a, b) => b - a);
+                        this.selectedYear = this.availableYears[0];
+
+                        this.filterAndRender();
+                     })
+                     .catch(err => console.error("Telemetry fetch error log:", err));
+               },
+
+               filterAndRender() {
+                  const standardMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                  const filteredDataset = {};
+                  standardMonths.forEach(m => filteredDataset[m] = 0);
+
+                  Object.keys(this.rawMonthlyData).forEach(period => {
+                     const [year, month] = period.split('-');
+                     if (year === this.selectedYear) {
+                        const monthIdx = parseInt(month, 10) - 1;
+                        if (monthIdx >= 0 && monthIdx < 12) {
+                           filteredDataset[standardMonths[monthIdx]] = this.rawMonthlyData[period];
+                        }
+                     }
+                  });
+
+                  this.renderChart(filteredDataset);
+               },
+
+               renderChart(filteredData) {
+                  const chartElement = document.getElementById('earningsChart');
+                  if (!chartElement) return;
+
+                  if (this.insightsChartInstance) {
+                     this.insightsChartInstance.destroy();
+                  }
+
+                  const ctx = chartElement.getContext('2d');
+                  const userType = "{{ Auth::user()->usertype }}";
+
+                  this.insightsChartInstance = new Chart(ctx, {
+                     type: 'bar',
+                     data: {
+                        labels: Object.keys(filteredData),
+                        datasets: [{
+                              type: 'line',
+                              label: userType === 'freelancer' ? 'Earnings Trend' : 'Spending Trend',
+                              data: Object.values(filteredData),
+                              borderColor: '#2563eb',
+                              borderWidth: 3,
+                              pointBackgroundColor: '#2563eb',
+                              pointHoverRadius: 6,
+                              tension: 0.35,
+                              fill: false,
+                              order: 1
+                           },
+                           {
+                              type: 'bar',
+                              label: 'Monthly Volume',
+                              data: Object.values(filteredData),
+                              backgroundColor: 'rgba(59, 130, 246, 0.12)',
+                              hoverBackgroundColor: 'rgba(37, 99, 235, 0.4)',
+                              borderRadius: 6,
+                              barPercentage: 0.45,
+                              order: 2
+                           }
+                        ]
+                     },
+                     options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                           legend: {
+                              display: false
+                           },
+                           tooltip: {
+                              padding: 10,
+                              backgroundColor: '#0f172a',
+                              callbacks: {
+                                 label: function(context) {
+                                    return ' Ksh ' + new Intl.NumberFormat('en-KE').format(context.raw || 0);
+                                 }
+                              }
+                           }
+                        },
+                        scales: {
+                           x: {
+                              grid: {
+                                 display: false
+                              }
+                           },
+                           y: {
+                              beginAtZero: true,
+                              grid: {
+                                 color: 'rgba(241, 245, 249, 1)'
+                              },
+                              ticks: {
+                                 callback: function(value) {
+                                    return 'Ksh ' + new Intl.NumberFormat('en-KE', {
+                                       notation: "compact"
+                                    }).format(value);
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  });
+               }
+            }
+         }
+
+         // Global scope Helper rounding function 
+         function round(value, decimals) {
+            return Number(Math.round(value + 'e' + decimals) + 'e-' + decimals);
+         }
+      </script>
+
+      @if (Auth::user()->usertype == 'freelancer')
+         <script>
+            const fileInput = document.getElementById('file-upload')
+            const dropArea = document.getElementById('drop-area')
+            const fileNameDisplay = document.getElementById('file-name')
+            const uploadTrigger = document.getElementById('upload-trigger')
+
+            uploadTrigger.addEventListener('click', () => {
+               fileInput.click()
+            })
+
+            fileInput.addEventListener('change', () => {
+               displayFileName(fileInput.files[0])
+            });
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+               dropArea.addEventListener(eventName, preventDefaults, false)
+            })
+
+            function preventDefaults(e) {
+               e.preventDefault()
+               e.stopPropagation()
+            }
+
+            dropArea.addEventListener('drop', handleDrop, false)
+
+            function handleDrop(e) {
+               let dt = e.dataTransfer
+               let files = dt.files
+               fileInput.files = files
+               displayFileName(files[0])
+            }
+
+            function displayFileName(file) {
+               if (file) {
+                  fileNameDisplay.textContent = `Selected file: ${file.name}`
+               } else {
+                  fileNameDisplay.textContent = ''
+               }
+            }
+         </script>
+      @endif
+   </body>
 
 </html>

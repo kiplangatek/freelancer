@@ -1,74 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Your OTP Code</title>
-	<style>
-		@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
-		body {
-			font-family: 'Inter', sans-serif;
-			background-color: #f4f4f4;
-			margin: 0;
-			padding: 0;
-		}
-
-		.container {
-			max-width: 350px;
-			margin: 40px auto;
-			background-color: #ffffff;
-			padding: 20px;
-			border-radius: 12px;
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-		}
-
-		h1 {
-			color: #1a202c;
-			font-size: 22px;
-			font-weight: 700;
-			text-align: center;
-			margin-bottom: 20px;
-		}
-
-		p {
-			font-size: 15px;
-			color: #555555;
-			text-align: center;
-			line-height: 1.5;
-			margin: 10px 0;
-		}
-
-		.otp-code {
-			font-size: 36px;
-			color: #1a202c;
-			text-align: center;
-			font-weight: 800;
-			margin: 20px 0;
-			letter-spacing: 4px;
-		}
-
-		.footer {
-			font-size: 12px;
-			color: #777777;
-			text-align: center;
-			margin-top: 30px;
-		}
-	</style>
+    <meta charset="UTF-8">
+    <title>Verification Code</title>
 </head>
+<body style="margin:0; padding:0; font-family: Arial, sans-serif; background-color:#fff; color:#000;">
 
-<body>
-	<div class="container">
-		<h1>Your OTP Code</h1>
-		<p>Your OTP code is:</p>
-		<p class="otp-code">{{ $otp }}</p>
-		<p>This code will expire in 10 minutes.</p>
-		<p class="footer">
-			If you didn’t request this code, please ignore this email or contact support.
-		</p>
-	</div>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff; padding:20px 0;">
+        <tr>
+            <td align="center">
+                <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff; border-collapse:collapse;">
+
+                    <!-- Header -->
+                    <tr>
+                        <td style="padding:20px 0; text-align:center; font-size:24px; font-weight:bold; text-transform: uppercase;">
+                            Your Verification Code
+                        </td>
+                    </tr>
+
+                    <!-- Message -->
+                    <tr>
+                        <td style="padding:0 30px 20px 30px; font-size:16px; line-height:1.5; color:#000;">
+                            Hello,<br><br>
+                            To complete your registration or account recovery, please use the following verification code:
+                        </td>
+                    </tr>
+
+                    <!-- Code Box -->
+                    <tr>
+                        <td style="padding:20px 30px; text-align:center; background-color:#e6f2fa; border-radius:8px; font-size:16px; line-height:1.5; color:#000;">
+                            <div style="font-weight:bold; margin-bottom:10px;">VERIFICATION CODE</div>
+                            <div style="font-size:38px;font-family: Verdana, sans-serif; font-weight:bold; margin-bottom:10px;">{{$otp}}</div>
+                            <div style="font-size:14px; color:#555;">
+                                Your code is valid for the next 10 minutes. Please enter it on the verification page to proceed.
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Info -->
+                    <tr>
+                        <td style="padding:20px 30px; font-size:14px; line-height:1.5; color:#000;">
+                            If you did not request this verification, please ignore this email. Your account security is important to us.<br><br>
+                            For security reasons, do not share this code with anyone.
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="padding:20px 30px; background-color:#f5c68b; text-align:center; font-size:12px; color:#000;">
+                            This is an automated message, please do not reply.<br><br>
+                            <img
+                                src="https://github.com/vybekid1/fcs/blob/main/assets/images/logo.png?raw=true"
+                                alt="{{ config('app.name') }} Logo"
+                                style="width:80px; display:block; margin:0 auto 5px;"
+                            >
+                            &copy;{{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+                        </td>
+                    </tr>
+
+
+                </table>
+            </td>
+        </tr>
+    </table>
+
 </body>
-
 </html>
-

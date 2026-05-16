@@ -1,273 +1,188 @@
 @php use App\Models\Rating @endphp
 
-	<!doctype html>
-<html lang="en" data-bs-theme-mode="system">
+<!doctype html>
+<html lang="en" class="h-full">
 
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport"
-		 content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-	<meta http-equiv="X-UA-Compatible" content="ie=edge">
-	<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
-	<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
-	<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
-	<link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
+    <link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
 
-	@vite(['resources/css/app.css'])
-	<script src="https://cdn.tailwindcss.com"></script>
-	<title>Services by {{ $application->service->title}}</title>
-	<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-	<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-	<script src="https://unpkg.com/alpinejs" defer></script>
+    @vite(['resources/css/app.css'])
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>{{ $application->service->title }} | Status</title>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Runde:wght@400;500;600;700&display=swap');
+        body { font-family: 'Open Runde', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.4); }
+    </style>
 </head>
 
-<body class="h-full bg-gray-200/70 font-inter">
-<section class="body-font w-full items-center px-4 pt-5 pb-28">
+<body class="bg-[#F2F2F7] antialiased">
 
-	<nav class="mb-5 flex items-center px-3 bg-white rounded-lg shadow w-full py-3">
-		<ol class="list-reset flex items-center text-base text-gray-600">
-			<li>
-				<a href="/my" class="text-gray-500 hover:text-gray-700 flex items-center">
-					<ion-icon name="home-outline" class="text-xl mr-1"></ion-icon>
-				</a>
-			</li>
-			<li class="flex items-center">
-				<ion-icon name="chevron-forward-outline" class="text-gray-400 mx-1"></ion-icon>
-				<ion-icon name="document-text" class="text-gray-600 hover:text-gray-800"></ion-icon>
-			</li>
-			<li class="flex items-center">
-				<ion-icon name="chevron-forward-outline" class="text-gray-400 mx-1"></ion-icon>
-				<span class="text-gray-700">{{ $application->service->title }}</span>
-			</li>
-		</ol>
+<section class="mx-auto max-w-2xl px-4 pt-10 pb-32">
 
-		<div class="ml-auto self-end">
-			@php
-				$statusIcon = '';
-				$statusClass = '';
-				$statusText = '';
+    <nav class="glass mb-8 flex items-center justify-between rounded-[2rem] p-3 shadow-sm">
+        <div class="flex items-center space-x-2 pl-2">
+            <a href="/my" class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm transition hover:bg-blue-50 hover:text-blue-600">
+                <ion-icon name="chevron-back" class="text-xl"></ion-icon>
+            </a>
+            <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Order Track</span>
+        </div>
 
-				if ($application->status && $application->client_status) {
-				    $statusIcon = 'checkmark-done-circle'; // Completed
-				    $statusClass = 'bg-green-100/50 text-green-800';
-				    $statusText = 'Completed';
-				} elseif ($application->status || $application->client_status) {
-				    $statusIcon = 'hourglass'; // In Progress
-				    $statusClass = 'bg-yellow-50 text-yellow-800';
-				    $statusText = 'In Progress';
-				} else {
-				    $statusIcon = 'timer'; // Pending
-				    $statusClass = 'bg-yellow-50 text-yellow-800';
-				    $statusText = 'Pending';
-				}
-			@endphp
+        @php
+            $statusConfig = [
+                'completed' => ['icon' => 'checkmark-circle', 'bg' => 'bg-green-500', 'text' => 'Completed'],
+                'progress' => ['icon' => 'sync', 'bg' => 'bg-blue-500', 'text' => 'In Progress'],
+                'pending' => ['icon' => 'time', 'bg' => 'bg-amber-500', 'text' => 'Pending']
+            ];
+            
+            $currentStatus = ($application->status && $application->client_status) ? 'completed' : 
+                             (($application->status || $application->client_status) ? 'progress' : 'pending');
+            $config = $statusConfig[$currentStatus];
+        @endphp
 
-			<div class="{{ $statusClass }} flex items-center justify-center rounded-full p-1.5 text-base font-bold h-9 w-9 md:w-auto">
-				<ion-icon class="font-bold" name="{{ $statusIcon }}" size="large"></ion-icon>
-				<!-- Show status text only on medium to large screens -->
-				<span class="hidden md:inline ml-2 text-sm">{{ $statusText }}</span>
-			</div>
-		</div>
-	</nav>
+        <div class="flex items-center gap-2 rounded-full {{ $config['bg'] }} px-4 py-2 text-white shadow-lg shadow-{{ explode('-', $config['bg'])[1] }}-200">
+            <ion-icon name="{{ $config['icon'] }}" class="text-lg"></ion-icon>
+            <span class="text-[10px] font-black uppercase tracking-widest">{{ $config['text'] }}</span>
+        </div>
+    </nav>
 
-	<!-- Status Messages -->
-	<div class="px-2 ">
-		@if (session('success'))
-			<x-alert type="success" :message="session('success')" />
-		@endif
-		@if (session('error'))
-			<x-alert type="error" :message="session('error')" />
-		@endif
-	</div>
-	<div class="container mx-auto mt-5">
-		<!-- Freelancer Name and Service Price -->
-		<div class="mb-2 flex items-center justify-between">
-			<p class="text-lg font-black text-gray-900">
-				{{ $application->service->freelancer->name ?? 'No Freelancer' }}
-			</p>
-			<p class="rounded-md bg-green-100 px-2 py-1 text-lg text-gray-600 shadow-sm">
-				Ksh. {{ number_format($application->service->price) }}
-			</p>
-		</div>
-		<!-- Service Image -->
-		<div class="mb-3">
-			@if ($application->service->image)
-				<img src="{{ asset('storage/services/' . $application->service->image) }}" alt="Service Image"
-					class="h-48 w-full rounded-md object-cover shadow-lg">
-			@else
-				<p class="italic text-gray-500">No Image Available</p>
-			@endif
-		</div>
+    <div class="glass overflow-hidden rounded-[2.5rem] shadow-2xl shadow-slate-200">
+        <div class="relative h-56 w-full">
+            @if ($application->service->image)
+                <img src="{{ asset('storage/services/' . $application->service->image) }}" class="h-full w-full object-cover">
+            @else
+                <div class="flex h-full w-full items-center justify-center bg-slate-200 text-slate-400">No Image</div>
+            @endif
+            <div class="absolute bottom-4 left-4 rounded-2xl bg-white/90 px-4 py-2 text-sm font-bold text-slate-900 shadow-lg backdrop-blur-md">
+                Ksh. {{ number_format($application->service->price) }}
+            </div>
+        </div>
 
-		<!-- Service Details -->
-		<div class="bg-trasparent px-4 py-6 leading-relaxed text-gray-950">
-			{!! $application->service->details !!}
-		</div>
-		<!-- Actions Section -->
+        <div class="p-8">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-widest text-blue-600 mb-1">Service Provider</h2>
+                    <p class="text-xl font-bold text-slate-900">{{ $application->service->freelancer->name }}</p>
+                </div>
+                <img src="{{ asset('storage/avatars/' . $application->service->freelancer->photo) }}" 
+                     class="h-12 w-12 rounded-full object-cover ring-4 ring-white shadow-md">
+            </div>
 
-		@auth()
-			@php
-				$userId = Auth::user()->id;
-					$isAdmin = Auth::user()->usertype === 'admin';
-					$hasRated = Rating::where('application_id', $application->id)
-					    ->where('user_id', $userId)
-					    ->exists();
-			@endphp
-		@endauth
-		<div class="mt-6 flex items-center justify-start">
-			@if (!$application->status)
-				<form action="{{ route('applications.cancel', $application->id) }}" method="POST"
-					 onsubmit="return confirm('Are you sure you want to cancel this application?');">
-					@csrf
-					@method('DELETE')
-					<button type="submit"
-						   class="w-full rounded-md bg-red-600 px-4 py-2 text-white shadow-lg transition duration-300 hover:bg-red-700">
-						Cancel Application
-					</button>
-				</form>
-			@endif
-			@if($application->status && !$application->client_status)
-				<!-- Approve Button -->
-				<button type="button" onclick="openModal()" class="w-full rounded-md bg-green-600 px-4 py-2 text-white shadow-lg transition duration-300
-				hover:bg-green-700">
-					Approve Completion
-				</button>
+            <div class="prose prose-slate max-w-none text-slate-600 leading-relaxed">
+                {!! $application->service->details !!}
+            </div>
+        </div>
+    </div>
 
-				<!-- Modal HTML -->
-				<div id="approveModal"
-					class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black bg-opacity-50 px-4">
-					<div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
-						<h2 class="text-xl font-semibold mb-4">Confirm Approval</h2>
-						<p>Are you sure the request is complete? This action cannot be undone, and we are not
-							liable for any further actions.</p>
+    <div class="mt-8 flex flex-col gap-4">
+        @auth
+            @php
+                $hasRated = Rating::where('application_id', $application->id)->where('user_id', Auth::id())->exists();
+                $isAdmin = Auth::user()->usertype === 'admin';
+            @endphp
+        @endauth
 
-						<div class="mt-6 flex justify-end space-x-4">
-							<!-- Cancel Button -->
-							<button type="button" onclick="closeModal()"
-								   class="rounded-md bg-gray-300 px-4 py-2 text-black hover:bg-gray-400">
-								Cancel
-							</button>
+        @if (!$application->status)
+            <form action="{{ route('applications.cancel', $application->id) }}" method="POST" 
+                  onsubmit="return confirm('Cancel this order?');">
+                @csrf @method('DELETE')
+                <button type="submit" class="w-full rounded-2xl bg-white border border-red-100 py-4 text-[10px] font-black uppercase tracking-widest text-red-500 shadow-sm transition hover:bg-red-50">
+                    Cancel Application
+                </button>
+            </form>
+        @endif
 
-							<!-- Confirm Button -->
-							<form action="{{ route('applications.approve', $application->id) }}" method="POST"
-								 class="inline">
-								@csrf
-								@method('PATCH')
-								<button type="submit"
-									   class="rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700">
-									Confirm
-								</button>
-							</form>
-						</div>
-					</div>
-				</div>
+        @if($application->status && !$application->client_status)
+            <button onclick="openModal('approveModal')" class="w-full rounded-2xl bg-green-600 py-4 text-[10px] font-black uppercase tracking-widest text-white shadow-xl shadow-green-200 transition hover:bg-green-700 active:scale-[0.98]">
+                Approve Completion
+            </button>
+        @endif
 
-				<script>
-					function openModal() {
-						document.getElementById('approveModal').classList.remove('hidden')
-					}
+        @if($application->client_status && !$hasRated && !$isAdmin)
+            <button onclick="openRatingModal({{ $application->service->freelancer_id }})" 
+                    class="w-full rounded-2xl bg-slate-900 py-4 text-[10px] font-black uppercase tracking-widest text-white shadow-xl transition hover:bg-blue-600 active:scale-[0.98]">
+                Rate Experience
+            </button>
+        @endif
+    </div>
 
-					function closeModal() {
-						document.getElementById('approveModal').classList.add('hidden')
-					}
-				</script>
-			@endif
-			@if($application->client_status)
-				<div id="ratingModal"
-					class="fixed inset-0 z-50 flex hidden items-center justify-center bg-black bg-opacity-50 p-3">
-					<div class="w-full max-w-md rounded-lg bg-gray-300 p-6 shadow-lg">
-						<div class="mb-4 flex items-center justify-between">
-							<h5 class="text-lg font-bold">Rate this Service Delivery</h5>
-							<button type="button" class="text-2xl text-gray-500 hover:text-gray-700"
-								   onclick="closeRatingModal()">
-								<ion-icon name="close"></ion-icon>
-							</button>
-						</div>
-						<form id="ratingForm" action="{{ route('ratings.store') }}" method="POST">
-							@csrf
-							<input type="hidden" name="freelancer_id" id="freelancer_id">
-							<input type="hidden" name="user_id" value="{{ Auth::id() }}">
-							<input type="hidden" name="application_id" value="{{$application->id}}">
+    <a href="/chat/{{$application->freelancer_id}}"
+       class="fixed bottom-6 right-6 flex items-center gap-2 rounded-full bg-slate-900 px-6 py-4 text-white shadow-2xl transition hover:scale-105 active:scale-95">
+        <span class="text-[10px] font-black uppercase tracking-widest">Message</span>
+        <ion-icon name="chatbubble-ellipses" class="text-xl"></ion-icon>
+    </a>
 
-							<!-- Rating input -->
-							<div class="mb-4">
-
-								<label for="service_title"
-									  class="mb-2 block font-medium text-gray-700">Service:</label>
-
-								<!-- Hidden input for service_id -->
-								<input type="hidden" name="service_id" id="service_id"
-									  value="{{ $application->service->id }}">
-
-								<!-- Readonly input for displaying the service title -->
-								<input
-									class="outline-0 border-0 flex items-center mt-1 h-8 w-full rounded-md border-gray-300 bg-gray-100 px-3 py-2"
-									type="text"
-									readonly
-									value="{{ $application->service->title }}">
-
-
-								<label for="rating" class="mb-2 block font-medium text-gray-700">Rating
-									(1-5):</label>
-								<select name="rating" id="rating"
-									   class="form-select mt-1 block h-8 w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-									   required>
-									<option value="" disabled selected>Select a rating</option>
-									<option value="1">1 Star</option>
-									<option value="2">2 Stars</option>
-									<option value="3">3 Stars</option>
-									<option value="4">4 Stars</option>
-									<option value="5">5 Stars</option>
-								</select>
-							</div>
-
-							<!-- Comments input -->
-							<div class="mb-4">
-								<label for="comments"
-									  class="mb-2 block font-medium text-gray-700">Comments:</label>
-								<textarea name="comments" id="comments"
-										class="form-textarea mt-1 block p-2 w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-										rows="4" required></textarea>
-							</div>
-
-							<!-- Submit button -->
-							<button type="submit"
-								   class="rounded bg-blue-950 px-4 py-2 text-white hover:bg-blue-600">
-								Submit Rating
-							</button>
-						</form>
-					</div>
-				</div>
-				@if (!$hasRated && !$isAdmin)
-					<!-- Button to open the rating modal -->
-					<button type="button"
-						   class="rounded-xl bg-blue-500 px- py-3 text-white hover:bg-blue-600 w-4/5 mx-auto"
-						   onclick="openRatingModal({{ $freelancer->id }})">
-						Rate
-					</button>
-				@endif
-			@endif
-		</div>
-	</div>
-	<a href="/chat/{{$application->freelancer_id}}"
-	   class="rounded-xl px-2 shadow-xl py-2.5 text-sm font-semibold text-gray-100 bg-teal-700 fixed right-3 bottom-3 flex items-center">Chat
-		<ion-icon name="paper-plane" class="ml-1"></ion-icon>
-	</a>
 </section>
 
+<div id="approveModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-sm rounded-[2.5rem] p-8 text-center shadow-2xl">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+            <ion-icon name="checkmark-done" class="text-3xl"></ion-icon>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">Confirm Completion</h2>
+        <p class="mt-2 text-sm text-slate-500">Are you sure you want to approve this delivery? This will release funds to the provider.</p>
+        
+        <div class="mt-8 flex flex-col gap-3">
+            <form action="{{ route('applications.approve', $application->id) }}" method="POST">
+                @csrf @method('PATCH')
+                <button type="submit" class="w-full rounded-2xl bg-green-600 py-4 text-[10px] font-black uppercase tracking-widest text-white">Approve Now</button>
+            </form>
+            <button onclick="closeModal('approveModal')" class="text-[10px] font-black uppercase tracking-widest text-slate-400">Not Yet</button>
+        </div>
+    </div>
+</div>
+
+<div id="ratingModal" class="fixed inset-0 z-50 flex hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl">
+        <header class="mb-6 flex items-center justify-between">
+            <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-400">Submit Feedback</h2>
+            <button onclick="closeModal('ratingModal')"><ion-icon name="close-circle" class="text-2xl text-slate-300 hover:text-red-400"></ion-icon></button>
+        </header>
+
+        <form action="{{ route('ratings.store') }}" method="POST" class="space-y-6">
+            @csrf
+            <input type="hidden" name="freelancer_id" id="freelancer_id">
+            <input type="hidden" name="user_id" value="{{ Auth::id() }}">
+            <input type="hidden" name="application_id" value="{{$application->id}}">
+            <input type="hidden" name="service_id" value="{{ $application->service->id }}">
+
+            <div>
+                <label class="ml-2 block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">How was the service?</label>
+                <select name="rating" class="w-full rounded-2xl bg-slate-100/50 border-none px-5 py-4 font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500" required>
+                    <option value="5">⭐⭐⭐⭐⭐ (Excellent)</option>
+                    <option value="4">⭐⭐⭐⭐ (Great)</option>
+                    <option value="3">⭐⭐⭐ (Average)</option>
+                    <option value="2">⭐⭐ (Poor)</option>
+                    <option value="1">⭐ (Terrible)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="ml-2 block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Comments</label>
+                <textarea name="comments" rows="4" class="w-full rounded-2xl bg-slate-100/50 border-none p-5 font-medium text-slate-800 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tell us more..."></textarea>
+            </div>
+
+            <button type="submit" class="w-full rounded-2xl bg-blue-600 py-4 text-[10px] font-black uppercase tracking-widest text-white shadow-xl shadow-blue-100">Post Review</button>
+        </form>
+    </div>
+</div>
+
 <script>
-	function openRatingModal(freelancerId) {
-		// Set the freelancer_id in the hidden input
-		document.getElementById('freelancer_id').value = freelancerId
-
-		// Show the modal
-		document.getElementById('ratingModal').classList.remove('hidden')
-	}
-
-	function closeRatingModal() {
-		// Hide the modal
-		document.getElementById('ratingModal').classList.add('hidden')
-	}
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openRatingModal(freelancerId) {
+        document.getElementById('freelancer_id').value = freelancerId;
+        openModal('ratingModal');
+    }
 </script>
+
 </body>
 </html>

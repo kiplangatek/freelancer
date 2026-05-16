@@ -1,137 +1,171 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full">
 
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Edit | {{$service->title}}</title>
-	<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
-	<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
-	<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
-	<link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit | {{ $service->title }}</title>
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
+    <link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
+    
+    @vite(['resources/css/app.css'])
+    
+    <script src="https://cdn.tiny.cloud/1/ot6e0um59efmqke5zvj35ugpqo1fhsrai2wmwnwwftxua7wz/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        tinymce.init({
+            selector: '#details',
+            plugins: 'lists link autolink',
+            toolbar: 'undo redo | bold italic | bullist numlist | link',
+            menubar: false,
+            skin: 'oxide-dark', // Matches the high-end dark theme if needed, or keep light
+            content_css: 'default',
+            height: 300,
+            border_width: 0,
+            setup: function (editor) {
+                editor.on('change', function () {
+                    tinymce.triggerSave();
+                });
+            }
+        });
+    </script>
 
-	@vite(['resources/css/app.css'])
-	<script src="https://cdn.tiny.cloud/1/ot6e0um59efmqke5zvj35ugpqo1fhsrai2wmwnwwftxua7wz/tinymce/6/tinymce.min.js"
-		   referrerpolicy="origin"></script>
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-	<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Runde:wght@400;500;600;700&display=swap');
+        body { font-family: 'Open Runde', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .ios-input {
+            background: rgba(241, 245, 249, 0.5);
+            border: 1px solid rgba(203, 213, 225, 0.5);
+            transition: all 0.3s ease;
+        }
+        .ios-input:focus {
+            background: white;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+    </style>
 </head>
 
-<body class="h-full bg-gray-100 font-sans">
-<x-header></x-header>
-<section class="mt-24 px-4 py-10 flex items-center justify-center">
-	<div class="w-full max-w-lg bg-white shadow-lg rounded-lg p-6">
-		<h2 class="text-center text-2xl font-semibold text-gray-800 mb-6">
-			Edit Service
-		</h2>
-		<form class="space-y-4" method="POST" action="/services/{{$service->id}}" enctype="multipart/form-data">
-			@csrf
-			@method('PATCH')
-			<div>
-				<x-label for="title" class="text-gray-700">Service Title</x-label>
-				<x-input type="text" id="title" name="title" placeholder="Title" value="{{$service->title}}"
-					    class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-					    required />
-				<x-form-error name="title" />
-			</div>
-			<div>
-				<x-label for="price" class="text-gray-700">Service Price</x-label>
-				<x-input type="text" id="price" name="price" placeholder="Price in USD" value="{{$service->price}}"
-					    class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-					    required />
-				<x-form-error name="price" />
-			</div>
-			<div>
-				<div>
-					<x-label for="details" class="text-gray-700">Description</x-label>
-					<x-textarea id="details" name="details"
-							  class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-							  placeholder="Enter service description..."></x-textarea>
-					<x-form-error name="details" />
-				</div>
-			</div>
-			<div class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50"
-				id="drop-area">
-				<div class="mb-2">
-					<svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-gray-500" viewBox="0 0 512 512">
-						<rect x="48" y="80" width="416" height="352" rx="48" ry="48" fill="none"
-							 stroke="currentColor" stroke-linejoin="round" stroke-width="32" />
-						<circle cx="336" cy="176" r="32" fill="none" stroke="currentColor"
-							   stroke-miterlimit="10" stroke-width="32" />
-						<path
-							d="M304 335.79l-90.66-90.49a32 32 0 00-43.87-1.3L48 352M224 432l123.34-123.34a32 32 0 0143.11-2L464 368"
-							fill="none" stroke="currentColor" stroke-linecap="round"
-							stroke-linejoin="round" stroke-width="32" />
-					</svg>
-				</div>
-				<p class="mb-1 text-sm text-gray-600">
-                        <span class="font-semibold text-blue-600 cursor-pointer"
-						id="upload-trigger">Upload a file</span>
-					or drag and drop
-				</p>
-				<p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
-				<input id="file-upload" type="file" name="image" class="hidden" />
-				<p id="file-name" class="text-sm text-gray-600"></p>
-			</div>
-			<x-form-error name="image" />
-			<div>
-				<x-form-button
-					class="w-full bg-blue-600 text-white py-2 px-4 rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
-					EDIT SERVICE
-				</x-form-button>
-			</div>
-		</form>
-	</div>
-</section>
+<body class="bg-[#F2F2F7] antialiased">
+    <x-header></x-header>
 
-<script>
-	document.getElementById('service-form').addEventListener('submit', function(e) {
-		document.getElementById('details').focus() // Force focus on the textarea
-	})
-</script>
+    <main class="mx-auto max-w-2xl px-4 pt-32 pb-20">
+        <div class="glass-panel rounded-[2.5rem] p-8 shadow-2xl shadow-slate-200/50">
+            
+            <header class="mb-10 text-center">
+                <h2 class="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Editor Mode</h2>
+                <h1 class="text-2xl font-bold text-slate-900">Update Service Details</h1>
+            </header>
 
-<script>
-	const fileInput = document.getElementById('file-upload')
-	const dropArea = document.getElementById('drop-area')
-	const fileNameDisplay = document.getElementById('file-name')
-	const uploadTrigger = document.getElementById('upload-trigger')
+            <form class="space-y-8" method="POST" action="/services/{{ $service->id }}" enctype="multipart/form-data">
+                @csrf
+                @method('PATCH')
 
-	uploadTrigger.addEventListener('click', () => {
-		fileInput.click()
-	})
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div class="space-y-1.5">
+                        <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400">Service Title</label>
+                        <input type="text" name="title" value="{{ $service->title }}" 
+                               class="ios-input block w-full rounded-2xl px-5 py-4 text-sm font-semibold text-slate-800 outline-none" required />
+                        <x-form-error name="title" />
+                    </div>
 
-	fileInput.addEventListener('change', () => {
-		displayFileName(fileInput.files[0])
-	});
+                    <div class="space-y-1.5">
+                        <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400">Price (Ksh)</label>
+                        <input type="number" name="price" value="{{ $service->price }}" 
+                               class="ios-input block w-full rounded-2xl px-5 py-4 text-sm font-semibold text-slate-800 outline-none" required />
+                        <x-form-error name="price" />
+                    </div>
+                </div>
 
-	['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-		dropArea.addEventListener(eventName, preventDefaults, false)
-	})
+                <div class="space-y-1.5">
+                    <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400">Detailed Description</label>
+                    <div class="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+                        <textarea id="details" name="details">{!! $service->details !!}</textarea>
+                    </div>
+                    <x-form-error name="details" />
+                </div>
 
-	function preventDefaults(e) {
-		e.preventDefault()
-		e.stopPropagation()
-	}
+                <div class="space-y-1.5">
+                    <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400">Cover Image</label>
+                    <div id="drop-area" 
+                         class="group flex cursor-pointer flex-col items-center justify-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-slate-50/50 p-10 transition hover:border-blue-400 hover:bg-blue-50/50">
+                        
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white text-blue-600 shadow-sm transition group-hover:scale-110">
+                            <ion-icon name="cloud-upload-outline" class="text-2xl"></ion-icon>
+                        </div>
+                        
+                        <p class="text-sm font-bold text-slate-600">
+                            <span id="upload-trigger" class="text-blue-600">Tap to upload</span> or drag image
+                        </p>
+                        <p class="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">JPG, PNG up to 10MB</p>
+                        
+                        <input id="file-upload" type="file" name="image" class="hidden" />
+                        <p id="file-name" class="mt-4 text-xs font-bold text-blue-600"></p>
+                    </div>
+                    <x-form-error name="image" />
+                </div>
 
-	dropArea.addEventListener('drop', handleDrop, false)
+                <div class="pt-4">
+                    <button type="submit" 
+                            class="flex w-full items-center justify-center gap-3 rounded-2xl bg-blue-600 py-4 text-xs font-black uppercase tracking-widest text-white shadow-xl shadow-blue-200 transition-all hover:bg-blue-700 active:scale-[0.98]">
+                        Save Changes
+                    </button>
+                    
+                    <a href="javascript:history.back()" class="mt-4 block text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-600">
+                        Discard Edits
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
 
-	function handleDrop(e) {
-		let dt = e.dataTransfer
-		let files = dt.files
-		fileInput.files = files
-		displayFileName(files[0])
-	}
+    <script>
+        const fileInput = document.getElementById('file-upload')
+        const dropArea = document.getElementById('drop-area')
+        const fileNameDisplay = document.getElementById('file-name')
+        const uploadTrigger = document.getElementById('upload-trigger')
 
-	function displayFileName(file) {
-		if (file) {
-			fileNameDisplay.textContent = `Selected file: ${file.name}`
-		} else {
-			fileNameDisplay.textContent = ''
-		}
-	}
-</script>
-<x-scripts></x-scripts>
+        uploadTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
+        })
+        
+        dropArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', () => displayFileName(fileInput.files[0]));
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false)
+        });
+
+        dropArea.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            fileInput.files = files;
+            displayFileName(files[0]);
+        }, false);
+
+        function displayFileName(file) {
+            if (file) {
+                fileNameDisplay.textContent = `Ready: ${file.name}`;
+                dropArea.classList.add('border-blue-400', 'bg-blue-50/50');
+            }
+        }
+    </script>
+
+    <x-scripts></x-scripts>
 </body>
-
 </html>

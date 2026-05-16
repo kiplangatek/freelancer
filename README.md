@@ -31,7 +31,7 @@ A Laravel-based service exchange platform where clients hire freelancers by cate
 - PHP >= 8.1  
 - Composer  
 - Node.js & NPM  
-- SQLite (or MySQL/Postgres)
+- SQLite
 
 ---
 

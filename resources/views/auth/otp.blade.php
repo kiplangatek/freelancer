@@ -35,59 +35,62 @@
 	</style>
 </head>
 <body class="bg-gray-100 h-screen px-5 flex justify-center items-center">
-<div class="bg-white px-8 py-8 rounded-lg shadow-lg w-full max-w-md">
-	<h2 class="text-2xl font-bold mb-6">OTP Verification</h2>
+<div class="bg-white/60 backdrop-blur-md px-8 py-8 rounded-xl shadow-lg w-full max-w-md border border-white/50">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800">OTP Verification</h2>
 
-	<!-- Display errors if any -->
-	@if($errors->any())
-		<div class="bg-red-100 text-red-700 p-4 rounded mb-4">
-			<ul>
-				@foreach ($errors->all() as $error)
-					<li>{{ $error }}</li>
-				@endforeach
-			</ul>
+    <!-- Display errors if any -->
+    @if($errors->any())
+        <div class="bg-red-100/60 text-red-800 p-4 rounded mb-4">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    @if (session('success'))
+		<div class="container relative">
+			<x-alert type="success" :message="session('success')" />
 		</div>
 	@endif
 
-	<form method="POST" action="{{ route('otp.verify') }}">
-		@csrf
-		<div class="mb-1">
-			<x-label for="otp" class="block text-sm font-medium text-gray-700">Enter OTP</x-label>
-			<x-input type="number" name="otp" maxlength="6" id="otp" min="100000" max="999999"
-			         oninput="validateNumberInput(this)"
-			         required/>
-		</div>
-		<!-- Set the email from session -->
-		<x-input type=" hidden
-			" name="email" value="{{ session('email') }}"/>
+    <form method="POST" action="{{ route('otp.verify') }}">
+        @csrf
+        <div class="mb-4">
+            <x-label for="otp" class="block text-sm font-medium text-gray-700">Enter OTP</x-label>
+            <x-input
+                type="number" name="otp" maxlength="6" id="otp" min="100000" max="999999"
+                oninput="validateNumberInput(this)" required
+                class="w-full px-3 py-2 rounded-md border border-gray-300 bg-white/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"/>
+        </div>
 
-		<div>
-			<x-form-button class="px-3 py-2 mt-0.5" type="submit">
-				Verify
-			</x-form-button>
-		</div>
-	</form>
+        <x-input type="hidden" name="email" value="{{ session('email') }}"/>
 
-	<form method="POST" action="{{ route('otp.resend') }}" class="mt-1 text-left">
-		@csrf
-		<!-- Set the email from session directly in the resend form -->
-		<x-input type="hidden" name="email" value="{{ session('email') }}"/>
-		<button type="submit" class="text-blue-600 hover:underline bg-transparent outline-none italic"
-		        id="resendOtpBtn">
-			Resend OTP
-		</button>
-	</form>
+        <div>
+            <x-form-button
+                class="w-full px-4 py-2 mt-0.5 bg-black text-white font-medium rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-600">
+                Verify
+            </x-form-button>
+        </div>
+
+    </form>
+
+    <form method="POST" action="{{ route('otp.resend') }}" class="mt-4 text-left">
+        @csrf
+        <x-input type="hidden" name="email" value="{{ session('email') }}"/>
+        <button type="submit" class="text-gray-600 hover:text-gray-800 hover:underline bg-transparent outline-none italic">
+            Resend OTP
+        </button>
+    </form>
 </div>
 
 <script>
-	// Prevent non-numeric input (except digits)
-	function validateNumberInput(input) {
-		input.value = input.value.replace(/[^0-9]/g, ''); // Replace non-numeric characters
-
-		if (input.value.length > 6) {
-			input.value = input.value.slice(0, 6);
-		}
-	}
+    function validateNumberInput(input) {
+        input.value = input.value.replace(/[^0-9]/g, '');
+        if (input.value.length > 6) input.value = input.value.slice(0, 6);
+    }
 </script>
+
 </body>
+
 </html>

@@ -11,7 +11,8 @@
 		"php": "^8.2",
 		"laravel/framework": "^v11.23.5",
 		"laravel/reverb": "^1.0",
-		"laravel/tinker": "^2.9"
+		"laravel/tinker": "^2.9",
+		"safaricom/mpesa": "^1.0"
 	},
 	"require-dev": {
 		"barryvdh/laravel-debugbar": "*",

@@ -1,166 +1,206 @@
 <!doctype html>
 <html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
-	<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
-	<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
-	<link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
-	<title>Messages</title>
-	@vite(['resources/css/app.css'])
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-	<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-	<style>
-		.floating-button {
-			position: fixed;
-			bottom: 20px;
-			right: 20px;
-			background-color: #3B82F6; /* Tailwind blue-500 */
-			color: white;
-			border-radius: 50%;
-			width: 56px;
-			height: 56px;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-			cursor: pointer;
-			z-index: 50; /* Ensure it appears above other elements */
-		}
 
-		.floating-button-label {
-			position: fixed;
-			bottom: 80px; /* Space above the button */
-			right: 20px; /* Align with the button */
-			background-color: white;
-			color: #3B82F6; /* Tailwind blue-500 */
-			border-radius: 8px;
-			padding: 5px 10px;
-			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-			z-index: 50; /* Ensure it appears above other elements */
-			white-space: nowrap; /* Prevent text wrapping */
-		}
-	</style>
-</head>
-<body class="font-inter">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
+      <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
+      <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
+      <link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
+      <title>Messages | Swahili Connect</title>
 
-<div class="container mx-auto py-4 px-4">
-	<div class="flex items-center mb-6">
-		<a href="/my" class="text-gray-500 text-xl hover:text-gray-700 mr-3">
-			<ion-icon name="chevron-back" size="large"></ion-icon>
-		</a>
-		<h1 class="text-3xl font-black text-gray-800">Chats</h1>
-	</div>
-	<div>
-		<input type="search"
-			  class="mb-6 py-4 px-3 h-12 w-full rounded-2xl items-center border border-gray-100 bg-gray-200 outline-0 placeholder:italic"
-			  placeholder="Search through your chats...." />
-	</div>
+      @vite(['resources/css/app.css'])
+      <script src="https://cdn.tailwindcss.com"></script>
+      <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
 
-	@php
-		// Sort chats to ensure the user's own messages appear first
-		  $sortedChats = $chats->sortByDesc(function($messages, $chatWithUserId) {
-			 $chatUser = $messages->first()->sender_id === auth()->id() ? $messages->first()->receiver : $messages->first()->sender;
-			 return $chatUser->id === auth()->id() ? 1 : 0; // Put your own messages first
-		  });
+      <style>
+         @import url('https://fonts.googleapis.com/css2?family=Open+Runde:wght@400;500;600;700&display=swap');
 
-		  // Check if the user has any messages where they are both sender and receiver
-		  $selfChatExists = $chats->contains(function($messages) {
-			  return $messages->first()->sender_id === auth()->id() && $messages->first()->receiver_id === auth()->id();
-		  });
-	@endphp
+         body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            font-family: 'Open Runde', sans-serif;
+         }
 
-	@forelse ($sortedChats as $chatWithUserId => $messages)
-		@php
-			$chatUser = $messages->first()->sender_id === auth()->id() ? $messages->first()->receiver : $messages->first()->sender;
-			   $lastMessage = $messages->last(); // Get the latest message
-			   $unreadCount = $unreadCounts[$chatWithUserId] ?? 0;
-		@endphp
-		<a href="{{ route('chat.show', $chatUser->id) }}"
-		   class="bg-white p-3 border-b border-gray-300 flex items-center justify-between transition duration-300 ease-in-out hover:bg-gray-100">
-			<div class="flex items-center">
-				<!-- User Image -->
-				<img src="{{ asset('storage/avatars/' . $chatUser->photo) }}" alt="{{ $chatUser->name }}"
-					class="h-10 w-10 object-cover rounded-full mr-4">
-				<div class="flex-1">
-					<div class="flex items-center justify-between">
-						<h2 class="text-base font-bold text-gray-800">
-							{{ $chatUser->name }}
-							@if($chatUser->id === auth()->id())
-								(You)
-							@elseif($chatUser->verified)
-								<ion-icon class="text-blue-400 -ml-1" name="checkmark-circle"></ion-icon>
-							@endif
-						</h2>
-					</div>
-					<p class="flex items-center text-sm text-gray-600 w-56 {{ $lastMessage->status === 'unread' && $lastMessage->sender_id !== auth()->id() ? 'font-bold' : '' }}">
-						<!-- Display checkmark icons only if the last message is from the authenticated user -->
-						@if ($lastMessage->sender_id === auth()->id())
-							@if ($lastMessage->status === 'unread')
-								<ion-icon name="checkmark"
-										class="text-gray-500 font-bold mr-1 flex-shrink-0"></ion-icon>
-							@else
-								<ion-icon name="checkmark-done"
-										class="text-green-500 text-lg mr-1 flex-shrink-0"></ion-icon>
-							@endif
-						@endif
+         .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+         }
 
-						<!-- Conditionally display the attachment icon if the last message contains a file -->
-						@if ($lastMessage->file)
-							<ion-icon name="attach-outline"
-									class="text-gray-600 text-base flex-shrink-0"></ion-icon>
-						@endif
-						<!-- Display the last message text -->
-						<span class="truncate text-gray-800 font-normal">{{$lastMessage->file}} &nbsp; {{$lastMessage->message}}
-					</span>
-					</p>
-				</div>
-			</div>
-			<div class="text-right flex flex-col items-end justify-between">
-				<!-- Message Time -->
-				<p class="text-xs {{$unreadCount > 0 ? 'text-green-500' : 'text-gray-400'}}">
-					@php
-						$now = \Carbon\Carbon::now();
-							 $yesterday = $now->copy()->subDay()->startOfDay();
-							 if ($lastMessage->created_at >= $now->startOfDay()) {
-								echo $lastMessage->created_at->format('H:i'); // Show time if today
-							 } elseif ($lastMessage->created_at >= $yesterday) {
-								echo 'Yesterday'; // Show 'Yesterday' if from yesterday
-							 } else {
-								echo $lastMessage->created_at->format('m/d/Y'); // Format for older dates
-							 }
-					@endphp
-				</p>
+         .chat-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+         }
 
-				<!-- Unread Count Below the Time -->
-				@if ($unreadCount > 0)
-					<span
-						class="bg-green-500 text-white text-xs font-bold rounded-full h-6 min-w-6 w-fit px-2 py-1 mt-1 flex items-center justify-center">
-                        {{ $unreadCount > 9 ? '9+' : $unreadCount }}
-                    </span>
-				@else
-					<span class="text-transparent">0</span>
-				@endif
-			</div>
-		</a>
-	@empty
-		<p class="text-center text-gray-500">You have no active chats.</p>
-	@endforelse
+         .chat-card:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateX(4px);
+         }
 
-	<!-- Floating Button for Messaging Yourself -->
-	@if (!$selfChatExists)
-		<a href="{{ route('chat.show', auth()->id()) }}" class="floating-button">
-			<ion-icon name="add-circle" size="large"></ion-icon>
-		</a>
-		<!-- Label for the Floating Button -->
-		<div class="floating-button-label">
-			Message Yourself
-		</div>
-	@endif
+         /* Floating Button Refinement */
+         .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2563eb;
+            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
+            transition: all 0.3s ease;
+            z-index: 50;
+         }
 
-</div>
+         .fab:hover {
+            transform: rotate(90deg) scale(1.1);
+            background: #1d4ed8;
+         }
 
-</body>
+         .fab-tooltip {
+            position: fixed;
+            bottom: 40px;
+            right: 100px;
+            background: #1e293b;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+         }
+
+         .fab:hover+.fab-tooltip {
+            opacity: 1;
+            transform: translateX(0);
+         }
+      </style>
+   </head>
+
+   <body class="antialiased">
+
+      <div class="mx-auto max-w-2xl px-4 py-8">
+
+         <div class="mb-8 flex items-center justify-between px-2">
+            <div class="flex items-center gap-4">
+               <a href="/my"
+                  class="flex h-10 w-10 items-center justify-center rounded-xl border border-white bg-white/50 text-slate-600 transition hover:bg-white">
+                  <ion-icon name="chevron-back" class="text-xl"></ion-icon>
+               </a>
+               <h1 class="text-3xl font-black tracking-tight text-slate-900">Messages</h1>
+            </div>
+            <div
+               class="flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 bg-blue-100 text-blue-600">
+               <ion-icon name="chatbubbles" class="text-xl"></ion-icon>
+            </div>
+         </div>
+
+         @php
+            $sortedChats = $chats->sortByDesc(function ($messages) {
+                return $messages->last()->created_at;
+            });
+            $selfChatExists = $chats->contains(function ($messages) {
+                $first = $messages->first();
+                return $first->sender_id === auth()->id() && $first->receiver_id === auth()->id();
+            });
+         @endphp
+
+         <div class="glass-panel overflow-hidden rounded-[2rem] shadow-xl shadow-slate-200/50">
+            <div class="divide-y divide-slate-100">
+               @forelse ($sortedChats as $chatWithUserId => $messages)
+                  @php
+                     $first = $messages->first();
+                     $chatUser = $first->sender_id === auth()->id() ? $first->receiver : $first->sender;
+                     $lastMessage = $messages->last();
+                     $unreadCount = $unreadCounts[$chatWithUserId] ?? 0;
+
+                     $timeDisplay = $lastMessage->created_at->isToday()
+                         ? $lastMessage->created_at->format('H:i')
+                         : ($lastMessage->created_at->isYesterday()
+                             ? 'Yesterday'
+                             : $lastMessage->created_at->format('d/m/y'));
+                  @endphp
+
+                  <a href="{{ route('chat.show', $chatUser->id) }}"
+                     class="chat-card flex items-center gap-4 p-4 transition-colors">
+                     <div class="relative flex-shrink-0">
+                        <img src="{{ asset('storage/avatars/' . $chatUser->photo) }}"
+                           class="h-14 w-14 rounded-full object-cover shadow-sm ring-2 ring-white">
+
+                     </div>
+
+                     <div class="min-w-0 flex-1">
+                        <div class="mb-0.5 flex items-baseline justify-between">
+                           <h2 class="flex items-center gap-1 truncate text-sm font-bold text-slate-800">
+                              {{ $chatUser->id === auth()->id() ? 'Cloud Storage (Me)' : $chatUser->name }}
+
+                              {{-- Checkmark for Self-Chat or Verified Users --}}
+                              @if ($chatUser->id === auth()->id() || $chatUser->verified)
+                                 <ion-icon name="checkmark-circle"
+                                    class="flex-shrink-0 text-base text-blue-500"></ion-icon>
+                              @endif
+                           </h2>
+
+                           <span
+                              class="{{ $unreadCount > 0 ? 'text-blue-600' : 'text-slate-400' }} text-[10px] font-bold">
+                              {{ $timeDisplay }}
+                           </span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                           @if ($lastMessage->sender_id === auth()->id())
+                              <ion-icon name="{{ $lastMessage->status === 'unread' ? 'checkmark' : 'checkmark-done' }}"
+                                 class="{{ $lastMessage->status === 'unread' ? 'text-slate-300' : 'text-blue-500' }} text-sm"></ion-icon>
+                           @endif
+
+                           <p class="truncate text-xs leading-relaxed text-slate-500">
+                              @if ($lastMessage->file)
+                                 <span class="flex items-center gap-1 font-medium text-blue-500">
+                                    <ion-icon name="image-outline"></ion-icon> Attachment
+                                 </span>
+                              @else
+                                 {{ $lastMessage->message }}
+                              @endif
+                           </p>
+                        </div>
+                     </div>
+
+                     @if ($unreadCount > 0)
+                        <div
+                           class="flex h-5 min-w-[20px] flex-shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 shadow-lg shadow-blue-200">
+                           <span class="text-[10px] font-black text-white">{{ $unreadCount }}</span>
+                        </div>
+                     @endif
+                  </a>
+               @empty
+                  <div class="py-20 text-center">
+                     <div
+                        class="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-slate-50 text-slate-300">
+                        <ion-icon name="chatbubble-ellipses" class="text-3xl"></ion-icon>
+                     </div>
+                     <p class="text-sm font-bold text-slate-400">No conversations yet.</p>
+                  </div>
+               @endforelse
+            </div>
+         </div>
+
+         @if (!$selfChatExists)
+            <a href="{{ route('chat.show', auth()->id()) }}" class="fab">
+               <ion-icon name="add" class="text-3xl"></ion-icon>
+            </a>
+            <div class="fab-tooltip uppercase tracking-widest">Saved Messages</div>
+         @endif
+
+      </div>
+
+   </body>
+
 </html>

@@ -1,155 +1,185 @@
 <!doctype html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Edit Profile</title>
-	@vite(['resources/css/app.css'])
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script src="https://unpkg.com/alpinejs" defer></script>
-	<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-	<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile</title>
+
+  @vite(['resources/css/app.css'])
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Open+Runde:wght@400;500;600;700&display=swap');
+
+    body {
+        font-family: 'Open Runde', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .ios-input {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+    }
+    .ios-input:focus {
+      background-color: #fff;
+      border-color: #007AFF;
+      box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+    }
+
+    .ios-card {
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04), 0 4px 10px -5px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Prevent content jump during transitions */
+    .tab-content {
+      min-height: auto;
+    }
+  </style>
 </head>
-<body class="bg-gray-100 min-h-screen text-gray-900 font-inter">
-<div class="mx-auto w-full h-screen bg-white">
-	<!-- Header Section -->
-	<div class="bg-gray-200 flex items-center h-fit py-4 px-5 sticky top-0 w-full shadow-md">
-		<a href="{{ route('services.my') }}" class="inline-flex items-center text-blue-500 hover:text-blue-700 py-2">
-			<ion-icon name="chevron-back-outline" class="mr-1 text-lg" size="large"></ion-icon>
-			Back
-		</a>
-		<h1 class="text-3xl font-black text-black text-center ml-4 py-2 w-full">Edit Profile</h1>
-	</div>
 
-	<!-- Success Alert -->
-	@if (session('success'))
-		<div class="mb-4 px-6">
-			<x-alert type="success" :message="session('success')" />
-		</div>
-	@endif
+<body class="bg-[#F2F2F7] text-gray-900 antialiased">
 
-	<!-- Profile Edit Form -->
-	<form action="{{ route('profile.edit', $user->id) }}" method="POST" enctype="multipart/form-data"
-		 class="space-y-6 px-6 py-8">
-		@csrf
-		@method('PATCH')
+<div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
 
-		<!-- Profile Image Section -->
-		<div class="flex justify-center mb-6">
-			@if ($user->photo)
-				<img src="{{ asset('storage/avatars/' . $user->photo) }}" alt="Profile Image"
-					class="w-28 h-28 rounded-full object-cover border-2 border-blue-500 shadow-lg">
-			@endif
-		</div>
+  <header class="fixed left-0 top-0 z-50 w-full px-4 pt-4">
+    <nav class="mx-auto flex max-w-3xl items-center justify-between rounded-[2rem] border border-white/40 bg-white/60 p-2 sm:p-3 shadow-lg backdrop-blur-xl">
+        <a href="javascript:history.back()" class="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition active:scale-90">
+            <ion-icon name="chevron-back" class="text-xl"></ion-icon>
+        </a>
+        
+        <h1 class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-400">Edit Profile</h1>
 
-		<!-- Form Fields -->
-		<div class="space-y-4">
-			<!-- Name Field -->
-			<div>
-				<label for="name" class="block text-sm font-medium text-gray-700">Name</label>
-				<input type="text" name="name" id="name" value="{{ old('name', $user->name) }}"
-					  class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm">
-				<x-form-error name="name" />
-			</div>
+        @auth
+            <img src="{{ asset('storage/avatars/' . Auth::user()->photo) }}" 
+                 class="h-10 w-10 rounded-full border-2 border-white shadow-sm object-cover" alt="Profile" />
+        @endauth
+    </nav>
+  </header>
 
-			<!-- Username Field -->
-			<div>
-				<label for="username" class="block text-sm font-medium text-gray-700">Username</label>
-				<input type="text" name="username" id="username" value="{{ old('username', $user->username) }}"
-					  pattern="[a-zA-Z0-9]+" title="Username can only contain letters and numbers"
-					  class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm">
-				<x-form-error name="username" />
-			</div>
+  <div class="h-24 sm:h-28"></div>
 
-			<!-- Profile Image Upload -->
-			<div>
-				<label for="photo" class="block text-sm font-medium text-gray-700">Profile Image</label>
-				<div class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 hover:border-blue-500 transition duration-150 ease-in-out"
-					id="drop-area">
-					<div class="mb-2">
-						<svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400"
-							viewBox="0 0 512 512">
-							<rect x="48" y="80" width="416" height="352" rx="48" ry="48" fill="none"
-								 stroke="currentColor" stroke-linejoin="round" stroke-width="32" />
-							<circle cx="336" cy="176" r="32" fill="none" stroke="currentColor"
-								   stroke-miterlimit="10" stroke-width="32" />
-							<path
-								d="M304 335.79l-90.66-90.49a32 32 0 00-43.87-1.3L48 352M224 432l123.34-123.34a32 32 0 0143.11-2L464 368"
-								fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-								stroke-width="32" />
-						</svg>
-					</div>
+  <div x-data="iosTabs()" class="w-full overflow-hidden">
+      
+      <div class="relative mx-auto mb-6 sm:mb-8 flex w-full max-w-xs sm:max-w-sm rounded-2xl bg-gray-200/50 p-1 backdrop-blur-sm">
+          <div class="absolute inset-y-1 transition-all duration-300 ease-out bg-white rounded-xl shadow-sm"
+               :style="`width: calc(50% - 4px); left: ${index === 0 ? '4px' : 'calc(50%)'};` "></div>
+          
+          <button @click="goTo('profile')" class="relative z-10 flex-1 py-2 text-xs sm:text-sm font-bold transition-colors"
+                  :class="current === 'profile' ? 'text-blue-600' : 'text-gray-500'">
+              Info
+          </button>
+          <button @click="goTo('password')" class="relative z-10 flex-1 py-2 text-xs sm:text-sm font-bold transition-colors"
+                  :class="current === 'password' ? 'text-blue-600' : 'text-gray-500'">
+              Security
+          </button>
+      </div>
 
-					<p class="mb-1 text-sm text-gray-600">
-						<span class="font-semibold text-blue-600 cursor-pointer"
-							 id="upload-trigger">Upload a file</span>
-						or drag and drop
-					</p>
-					<p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+      <div class="flex transition-transform duration-500 ease-in-out"
+           :style="`transform: translateX(-${index * 100}%);`" x-ref="slider">
 
-					<input id="file-upload" type="file" name="photo" class="hidden" />
-					<p id="file-name" class="text-sm text-gray-600 mt-2"></p>
-				</div>
-				<x-form-error name="photo" />
-			</div>
-		</div>
+          <div class="w-full flex-shrink-0 px-1">
+              <form action="{{ route('profile.update.info') }}" method="POST" enctype="multipart/form-data" 
+      class="tab-content bg-white/80 rounded-[2rem] sm:rounded-[2.5rem] ios-card border border-white p-5 sm:p-8 space-y-5 sm:space-y-6 backdrop-blur-md">
+                  @csrf @method('PATCH')
 
-		<!-- Submit Button -->
-		<div class="text-center">
-			<button type="submit"
-				   class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-500 px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-				Update Profile
-			</button>
-		</div>
-	</form>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                      <div>
+                          <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400 pb-1.5">Full Name</label>
+                          <input type="text" name="name" value="{{ old('name', $user->name) }}"
+                                 class="ios-input w-full px-4 sm:px-5 py-3 sm:py-4 bg-slate-100/50 border border-slate-200 rounded-2xl font-semibold text-sm">
+                          <x-form-error name="name" />
+                      </div>
+                      <div>
+                          <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400 pb-1.5">Username</label>
+                          <input type="text" name="username" value="{{ old('username', $user->username) }}"
+                                 class="ios-input w-full px-4 sm:px-5 py-3 sm:py-4 bg-slate-100/50 border border-slate-200 rounded-2xl font-semibold text-sm">
+                          <x-form-error name="username" />
+                      </div>
+                  </div>
 
-	<!-- Information Text -->
-	<div class="px-6 mt-6 text-center">
-		<p class="text-base font-medium italic text-gray-600">To change your password, log out and click on "Forgot
-			password" on the login page.</p>
-	</div>
+                  <div>
+                      <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400 pb-1.5">Avatar</label>
+                      <div id="drop-area" onclick="document.getElementById('file-upload').click()"
+                           class="group flex flex-col items-center justify-center rounded-[1.5rem] sm:rounded-[2rem] border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 sm:p-8 transition hover:border-blue-400 hover:bg-blue-50/30 cursor-pointer">
+                          <div class="mb-3 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white text-blue-600 shadow-sm transition group-hover:scale-110">
+                              <ion-icon name="cloud-upload-outline" class="text-xl sm:text-2xl"></ion-icon>
+                          </div>
+                          <p class="text-xs sm:text-sm font-bold text-slate-600 text-center">Tap to upload or drag image</p>
+                          <p id="file-name" class="mt-2 text-[10px] sm:text-xs font-medium text-blue-600"></p>
+                          <input id="file-upload" type="file" name="photo" class="hidden" onchange="displayFileName(this.files[0])">
+                      </div>
+                  </div>
+
+                  <button type="submit" class="w-full rounded-2xl bg-blue-600 py-3.5 sm:py-4 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-700 active:scale-[0.98]">
+                      Save Changes
+                  </button>
+              </form>
+          </div>
+
+          <div class="w-full flex-shrink-0 px-1">
+              <form action="{{ route('profile.update.password') }}" method="POST"
+      class="tab-content bg-white/80 rounded-[2rem] sm:rounded-[2.5rem] ios-card border border-white p-5 sm:p-8 space-y-5 sm:space-y-6 backdrop-blur-md">
+                  @csrf @method('PATCH')
+
+                  <div class="space-y-4">
+                      @foreach (['password' => 'Current Password', 'new_password' => 'New Password', 'new_password_confirmation' => 'Confirm New Password'] as $id => $label)
+                      <div>
+                          <label class="ml-2 block text-[10px] font-black uppercase tracking-wider text-slate-400 pb-1.5">{{ $label }}</label>
+                          <input type="password" name="{{ $id }}"
+                                 class="ios-input w-full px-4 sm:px-5 py-3 sm:py-4 bg-slate-100/50 border border-slate-200 rounded-2xl font-semibold text-sm">
+                          @if ($id !== 'new_password_confirmation') <x-form-error name="{{ $id }}" /> @endif
+                      </div>
+                      @endforeach
+                  </div>
+
+                  <button type="submit" class="w-full rounded-2xl bg-slate-900 py-3.5 sm:py-4 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-all active:scale-[0.98]">
+                      Update Security
+                  </button>
+              </form>
+          </div>
+      </div>
+  </div>
 </div>
 
-<!-- Script to handle file upload interaction -->
+<div class="h-20 sm:h-28"></div>
+
 <script>
-	const fileInput = document.getElementById('file-upload')
-	const dropArea = document.getElementById('drop-area')
-	const fileNameDisplay = document.getElementById('file-name')
-	const uploadTrigger = document.getElementById('upload-trigger')
+function iosTabs() {
+    return {
+        current: 'profile',
+        index: 0,
+        goTo(tab) {
+            this.current = tab;
+            this.index = (tab === 'profile') ? 0 : 1;
+        }
+    }
+}
 
-	uploadTrigger.addEventListener('click', () => {
-		fileInput.click()
-	})
+function displayFileName(file) {
+    const display = document.getElementById('file-name');
+    if (file) {
+        // Truncate long filenames for mobile
+        const name = file.name.length > 20 ? file.name.substring(0, 17) + '...' : file.name;
+        display.textContent = `Ready: ${name}`;
+    } else {
+        display.textContent = '';
+    }
+}
 
-	fileInput.addEventListener('change', () => {
-		displayFileName(fileInput.files[0])
-	});
+const dropArea = document.getElementById('drop-area');
+const fileInput = document.getElementById('file-upload');
 
-	['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-		dropArea.addEventListener(eventName, preventDefaults, false)
-	})
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+});
 
-	function preventDefaults(e) {
-		e.preventDefault()
-		e.stopPropagation()
-	}
-
-	dropArea.addEventListener('drop', handleDrop, false)
-
-	function handleDrop(e) {
-		let dt = e.dataTransfer
-		let files = dt.files
-		fileInput.files = files
-		displayFileName(files[0])
-	}
-
-	function displayFileName(file) {
-		if (file) {
-			fileNameDisplay.textContent = `Selected file: ${file.name}`
-		} else {
-			fileNameDisplay.textContent = ''
-		}
-	}
+dropArea.addEventListener('drop', e => {
+    const dt = e.dataTransfer;
+    fileInput.files = dt.files;
+    displayFileName(dt.files[0]);
+}, false);
 </script>
 
 </body>

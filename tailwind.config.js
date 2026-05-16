@@ -9,7 +9,7 @@ export default {
 		extend: {
 			colors: {},
 			fontFamily: {
-					'inter': ['"Inter"', 'sans-serif']
+					'inter': ['"Open Runde"', 'sans-serif']
 			}
 		},
 	},

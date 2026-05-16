@@ -70,9 +70,9 @@
 				'freelancer_id' => $service->freelancer->id,
 			]);
 
-			Mail::to($service->freelancer->email)->send(new NewApplication($service));
-			// Redirect with success message
 			return redirect()->back()->with('success', 'Application submitted successfully!');
+			// Mail::to($service->freelancer->email)->send(new NewApplication($service));
+			// // Redirect with success message
 		}
 
 		public function cancel(Application $application)

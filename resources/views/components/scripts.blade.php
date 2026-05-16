@@ -10,8 +10,8 @@
          if (window.scrollY > 30) {
             header.classList.remove('w-[95%]', 'ml-[2.5%]', 'rounded-xl', 'px-8', 'mt-3');
             header.classList.add('w-full', 'px-6', 'ml-0');
-            logo.classList.remove('w-16');
-            logo.classList.add('w-[64px]');
+            logo.classList.remove('w-20');
+            logo.classList.add('w-24');
 
             if (currentPath.match(/^\/services\/\d+$/)) {
                banner.classList.remove('mt-[100px]', 'w-[90%]');
@@ -20,8 +20,8 @@
          } else {
             header.classList.remove('w-full', 'ml-0', 'px-6');
             header.classList.add('w-[95%]', 'ml-[2.5%]', 'rounded-xl', 'mt-3', 'px-8');
-            logo.classList.remove('w-[64px]');
-            logo.classList.add('w-16');
+            logo.classList.remove('w-24');
+            logo.classList.add('w-20');
 
             if (currentPath.match(/^\/services\/\d+$/)) {
                banner.classList.remove('mt-[90px]', 'w-[93%]');

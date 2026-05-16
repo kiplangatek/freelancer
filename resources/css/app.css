@@ -1,37 +1,72 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
+/* Tailwind Directives */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+
+/* -------------------------- */
+/* Open Runde Custom Fonts     */
+/* -------------------------- */
+
+/* Regular */
+@font-face {
+    font-family: 'Open Runde';
+    src: url('../fonts/OpenRunde-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+/* Medium */
+@font-face {
+    font-family: 'Open Runde';
+    src: url('../fonts/OpenRunde-Medium.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+}
+
+/* SemiBold */
+@font-face {
+    font-family: 'Open Runde';
+    src: url('../fonts/OpenRunde-SemiBold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+/* Bold */
+@font-face {
+    font-family: 'Open Runde';
+    src: url('../fonts/OpenRunde-Bold.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+}
+
+/* Base Layer */
 @layer base {
-
-
-	body {
-		font-family: "Inter", sans-serif;
-		font-optical-sizing: auto;
-		font-weight: 500;
-	}
+    body {
+        font-family: 'Open Runde', sans-serif;
+    }
 }
 
+/* List styles */
 .list-decimal-bold > li::marker {
-	font-weight: bold;
-	font-size: 22px;
-	color: rgba(77, 98, 137, 0.5);
-	font-style: italic;
+    font-weight: bold;
+    font-size: 22px;
+    color: rgba(77, 98, 137, 0.5);
+    font-style: italic;
 }
 
+/* Hide scrollbars */
 .hide-scrollbar {
-	overflow-x: auto; /* Enable horizontal scrolling */
-	-ms-overflow-style: none; /* IE and Edge */
-	scrollbar-width: none; /* Firefox */
+    overflow-x: auto; /* Enable horizontal scrolling */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
 }
 
 .hide-scrollbar::-webkit-scrollbar {
-	display: none; /* Chrome, Safari */
+    display: none; /* Chrome, Safari */
 }
 
-
 ::-webkit-scrollbar {
-	display: none;
+    display: none;
 }

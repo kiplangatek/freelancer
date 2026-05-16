@@ -1,472 +1,391 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="csrf-token" content="{{ csrf_token() }}">
-	<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('storage/ui/apple-touch-icon.png') }}">
-	<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('storage/ui/favicon-32x32.png') }}">
-	<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('storage/ui/favicon-16x16.png') }}">
-	<link rel="manifest" href="{{ asset('storage/ui/site.webmanifest') }}">
-	<title>Chat Room with {{ $user->name }}</title>
-	@vite(['resources/css/app.css'])
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-	<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-	<style>
-		body, html {
-			margin: 0;
-			padding: 0;
-			height: 100%;
-			overflow: hidden; /* Prevent scrolling of the entire page */
-		}
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+      <meta name="csrf-token" content="{{ csrf_token() }}">
+      <title>Chat with {{ $user->name }}</title>
 
-		.chat-container {
-			display: flex;
-			flex-direction: column;
-			height: 100%;
-		}
+      @vite(['resources/css/app.css'])
+      <script src="https://cdn.tailwindcss.com"></script>
+      <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
-		.chat-header {
-			position: fixed; /* Keep the header fixed at the top */
-			width: 100%;
-			top: 0;
-			z-index: 10;
-			background-color: #ffffff;
-			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-			padding: 1rem;
-			height: 64px; /* Fixed height for the header */
-		}
+      <style>
+         @import url('https://fonts.googleapis.com/css2?family=Open+Runde:wght@400;500;600;700&display=swap');
 
-		#chat-box {
-			flex-grow: 1;
-			overflow-y: auto; /* Updated to auto for smooth scrolling */
-			padding: 1rem;
-			background-color: #f9f9f9;
-			margin-top: 64px; /* Space for the fixed header */
-		}
+         body {
+            font-family: 'Open Runde', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: #cbd5e1;
+            /* Fallback */
+         }
 
-		.chat-footer {
-			background-color: #ffffff;
-			padding: 1rem;
-			box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
-			position: fixed; /* Ensure the footer stays at the bottom */
-			bottom: 0;
-			width: 100%;
-		}
+         .chat-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+         }
 
-		textarea {
-			resize: none;
-		}
-	</style>
-</head>
+         /* Fixed Slate Gradient Background */
+         #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+            background-attachment: fixed;
+            scroll-behavior: smooth;
+         }
 
-<body>
-<header class="chat-header">
-	<div class="mx-auto flex items-center justify-between">
-		<div class="flex items-center">
+         /* Glassmorphic Message Bubbles */
+         .msg-out {
+            background: rgba(37, 99, 235, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+            box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.3);
+         }
 
-			<a href="/messages" class="text-gray-500 hover:text-gray-700 mr-3">
-				<ion-icon name="chevron-back" size="large"></ion-icon>
-			</a>
-			<img src="{{ asset('storage/avatars/' . $user->photo) }}" alt="{{ $user->name }}"
-				class="h-10 w-10 object-cover rounded-full mr-2">
-			<div>
-				<h1 class="text-lg font-semibold">{{ $user->name }}
-					@if($user->verified)
-						<ion-icon class="text-blue-500 -ml-1" name="checkmark-done-circle"></ion-icon>
-					@endif
-				</h1>
-				<p class="text-xs flex items-center">
-					<ion-icon name="at"></ion-icon>{{ $user->username }}
-				</p>
-			</div>
+         .msg-in {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+         }
 
-		</div>
-		@php
-			$usertype = $user->usertype;
-				    $firstLetter = (substr($usertype, 0, 1)); // Get the first letter and make it uppercase
-				    $bgColor = '';
+         .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+         }
 
-				    // Determine the background color based on usertype
-				    switch ($usertype) {
-					   case 'freelancer':
-						  $bgColor = 'bg-blue-500';
-						  break;
-					   case 'client':
-						  $bgColor = 'bg-green-500';
-						  break;
-					   case 'system':
-						  $bgColor = 'bg-purple-500';
-						  break;
-					   case 'admin':
-						  $bgColor = 'bg-teal-500';
-						  break;
-					   default:
-						  $bgColor = 'bg-gray-200'; // Fallback color
-						  break;
-				    }
-		@endphp
+         .message-appear {
+            animation: slideUp 0.3s ease-out forwards;
+         }
 
-		<span
-			class="{{ $bgColor }} text-white italic font-semibold rounded-full p-1 h-6 w-6 flex items-center justify-center">
-			{{ $firstLetter }}
-		</span>
-	</div>
-</header>
-<div class="chat-container" id="chat-container">
-	<!-- Chat Messages -->
-	<div id="chat-box" class="mb-20">
-		@foreach ($messages as $message)
-			@if ($message->sender_id === auth()->id())
-				<div class="flex justify-end mb-2 items-end">
-					<div class="bg-blue-400/50 text-black p-2 rounded-2xl rounded-br-none shadow-sm max-w-[80%] w-fit md:max-w-[50%]">
-						@if ($message->file)
-							@php
-								$fileExtension = pathinfo($message->file, PATHINFO_EXTENSION);
-							@endphp
+         @keyframes slideUp {
+            from {
+               opacity: 0;
+               transform: translateY(10px);
+            }
 
-							@if (in_array($fileExtension, ['jpeg', 'jpg', 'png', 'gif']))
-								<!-- Display image -->
-								<img src="{{ asset('storage/messages/' . $message->file) }}" alt="Message Image"
-									class="mt-2 max-w-full rounded-lg border border-gray-300" />
+            to {
+               opacity: 1;
+               transform: translateY(0);
+            }
+         }
 
-							@elseif ($fileExtension === 'pdf')
-								<!-- Display PDF -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="document-outline" size="large"></ion-icon>
-									<span class="ml-2">{{$message->file}}</span>
-								</a>
+         #chat-box::-webkit-scrollbar {
+            width: 4px;
+         }
 
-							@elseif (in_array($fileExtension, ['doc', 'docx']))
-								<!-- Display Word Document -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="document-text-outline" size="large"></ion-icon>
-									<span class="ml-2">{{$message->file}}</span>
-								</a>
+         #chat-box::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+         }
+      </style>
+   </head>
 
-							@elseif ($fileExtension === 'rar')
-								<!-- Display RAR file -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="library-outline" size="large"></ion-icon>
-									<span class="ml-2">Download RAR File</span>
-								</a>
+   <body>
 
-							@else
-								<!-- Fallback for other file types -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="document-outline" size="large"></ion-icon>
-									<span class="ml-2">{{$message->file}}</span>
-								</a>
-							@endif
-						@endif
+      <div class="chat-screen">
 
-						<p class="text-sm mr-2">{!! nl2br($message->message) !!}</p>
-						<div class="flex items-center justify-end">
-							<small
-								class="block text-right text-[9px]">{{ $message->created_at->format('H:i') }}</small>
-							@if ($message->status === 'unread')
-								<ion-icon name="checkmark" class="text-gray-600 ml-1"></ion-icon>
-							@else
-								<ion-icon name="checkmark-done" class="text-blue-700 font-bold ml-1"></ion-icon>
-							@endif
-						</div>
-					</div>
-				</div>
-			@else
-				<div class="flex justify-start mb-2 items-end">
-					<img src="{{ asset('storage/avatars/' . $user->photo) }}" alt="{{ $user->name }}"
-						class="h-8 w-8 object-cover rounded-full mr-2">
-					<div class="bg-green-100 text-gray-800 p-2 rounded-2xl rounded-bl-none shadow-sm max-w-[80%] w-fit">
-						@if ($message->file)
-							@php
-								$fileExtension = pathinfo($message->file, PATHINFO_EXTENSION);
-							@endphp
+         <header class="glass-nav sticky top-0 z-50 flex items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-3">
+               <a href="/messages" class="text-slate-500 transition hover:text-slate-900">
+                  <ion-icon name="chevron-back" class="text-2xl"></ion-icon>
+               </a>
+               <div class="relative">
+                  <img src="{{ asset('storage/avatars/' . $user->photo) }}"
+                     class="h-10 w-10 rounded-full object-cover ring-2 ring-white">
+                  <span
+                     class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500"></span>
+               </div>
+               <div>
+                  <h1 class="text-sm font-bold leading-none text-slate-900">{{ $user->name }}</h1>
+                  <p class="mt-1 text-[10px] font-medium lowercase text-slate-400">@<span>{{ $user->username }}</span>
+                  </p>
+               </div>
+            </div>
+            <div
+               class="rounded-full bg-slate-900 px-3 py-1 text-[10px] font-black uppercase tracking-tighter text-white">
+               {{ $user->usertype }}
+            </div>
+         </header>
 
-							@if (in_array($fileExtension, ['jpeg', 'jpg', 'png', 'gif']))
-								<!-- Display image -->
-								<img src="{{ asset('storage/messages/' . $message->file) }}" alt="Message Image"
-									class="mt-2 max-w-full rounded-lg border border-gray-300" />
+         <main id="chat-box" class="space-y-4">
+            @foreach ($messages as $message)
+               @php $isSender = $message->sender_id === auth()->id(); @endphp
 
-							@elseif ($fileExtension === 'pdf')
-								<!-- Display PDF -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="document-outline" size="large"></ion-icon>
-									<span class="ml-2">{{$message->file}}</span>
-								</a>
+               <div class="{{ $isSender ? 'justify-end' : 'justify-start' }} flex">
 
-							@elseif (in_array($fileExtension, ['doc', 'docx']))
-								<!-- Display Word Document -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="document-text-outline" size="large"></ion-icon>
-									<span class="ml-2">{{$message->file}}</span>
-								</a>
+                  <!-- MESSAGE BUBBLE -->
+                  <div
+                     class="{{ $isSender ? 'msg-out' : 'msg-in' }} {{ $isSender ? 'rounded-br-none' : 'rounded-bl-none' }} w-fit max-w-[65%] break-words rounded-3xl px-4 py-3 shadow-lg">
 
-							@elseif ($fileExtension === 'rar')
-								<!-- Display RAR file -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="library-outline" size="large"></ion-icon>
-									<span class="ml-2">{{$message->file}}</span>
-								</a>
+                     @if ($message->file)
+                        <div class="mb-2 overflow-hidden rounded-2xl">
+                           @php $ext = pathinfo($message->file, PATHINFO_EXTENSION); @endphp
 
-							@else
-								<!-- Fallback for other file types -->
-								<a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
-								   class="flex items-center text-blue-500">
-									<ion-icon name="document-outline" size="large"></ion-icon>
-									<span class="ml-2">{{$message->file}}</span>
-								</a>
-							@endif
-						@endif
-						<p class="text-sm">{!! nl2br($message->message) !!}</p>
-						<small
-							class="block text-right text-[9px]">{{ $message->created_at->format('H:i') }}</small>
-					</div>
-				</div>
-			@endif
-		@endforeach
-	</div>
+                           @if (in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']))
+                              <!-- IMAGE -->
+                              <img src="{{ asset('storage/messages/' . $message->file) }}"
+                                 class="max-h-80 w-auto max-w-full rounded-2xl object-cover">
+                           @else
+                              <!-- FILE -->
+                              <a href="{{ asset('storage/messages/' . $message->file) }}" target="_blank"
+                                 class="flex items-center gap-3 rounded-2xl bg-black/10 px-3 py-3 text-xs font-semibold backdrop-blur-md">
 
-	<!-- Chat Footer -->
-	<!-- Chat Footer -->
-	<div class="chat-footer">
-		@if($user->usertype ==='system')
-			<p class="w-full items-center flex justify-center text-red-400 text-base">
-				<ion-icon name="ban" size="large" class="text-base"></ion-icon>
-				You cant reply to this chat!
-			</p>
-		@else
-			@if ($user->usertype === 'admin' && auth()->id() !== $user->id)
-				<div class="p-2 text-red-400 rounded-lg flex items-center justify-center text-lg">
-					<ion-icon name="ban" class="text-base"></ion-icon>
-					<p class="text-lg">
-						You can't message admin
-					</p>
-				</div>
-			@else
-				<form action="{{ route('messages.store') }}" method="POST" enctype="multipart/form-data"
-					 class="flex flex-col">
-					@csrf
-					<input type="hidden" name="receiver_id" value="{{ $user->id }}">
+                                 <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-black text-white">
+                                    <ion-icon name="document-attach" class="text-lg"></ion-icon>
+                                 </div>
 
-					<div class="flex items-center">
-						<label for="file-input" class="cursor-pointer mr-2">
-							<ion-icon name="add-circle" class="text-blue-500 text-2xl" size="large"></ion-icon>
-						</label>
-						<input type="file" name="file" id="file-input" class="hidden"
-							  accept="image/*,.pdf,.docx,.rar" />
-						<textarea name="message" id="message-input"
-								class="flex-grow p-2 rounded-lg border border-gray-300 focus:outline-none resize-none placeholder:italic"
-								placeholder="Type your message..." rows="1"></textarea>
-						<button type="button" id="send-button"
-							   class="ml-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
-							<ion-icon name="send-outline" size="large"></ion-icon>
-						</button>
-						<button type="button" id="clear-file-button" class="ml-2 text-red-500">
-							<ion-icon name="trash" class="text-xl"></ion-icon>
-						</button>
-					</div>
+                                 <div class="min-w-0">
+                                    <p class="truncate">
+                                       {{ $message->file }}
+                                    </p>
 
-					<!-- Image Preview Container -->
-					<div id="image-preview" class="mt-2 flex space-x-2"></div>
-				</form>
-			@endif
-		@endif
-	</div>
-
-
-</div>
-
-
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-<script>
-	// Function to update the chat interface with new messages
-	function updateChatInterface(messages) {
-		const chatBox = document.getElementById('chat-box')
-		chatBox.innerHTML = '' // Clear existing messages
-
-		messages.forEach(message => {
-			// Determine if the message is from the authenticated user
-			const isSender = message.sender_id === {{ auth()->id() }};
-			const messageElement = document.createElement('div')
-			messageElement.classList.add('flex', 'mb-2', 'items-end')
-
-			if (isSender) {
-				messageElement.classList.add('justify-end')
-				messageElement.innerHTML = `
-                    <div class="bg-blue-400/50 text-black p-2 rounded-2xl rounded-br-none shadow-sm max-w-[80%] w-fit md:max-w-[50%]">
-                        ${message.file ? getFileHTML(message.file) : ''}
-                        <p class="text-sm mr-2">${message.message}</p>
-                        <div class="flex items-center justify-end">
-                            <small class="block text-right text-[9px]">${new Date(message.created_at).toLocaleTimeString([], {
-					hour: '2-digit',
-					minute: '2-digit',
-				})}</small>
-                            ${message.status === 'unread' ? '<ion-icon name="checkmark" class="text-gray-600 ml-1"></ion-icon>' : '<ion-icon name="checkmark-done" class="text-blue-700 font-bold ml-1"></ion-icon>'}
+                                    <p class="text-[10px] opacity-60">
+                                       Tap to open
+                                    </p>
+                                 </div>
+                              </a>
+                           @endif
                         </div>
-                    </div>
-                `
-			} else {
-				messageElement.classList.add('justify-start')
-				messageElement.innerHTML = `
-                    <img src="{{ asset('storage/avatars/' . $user->photo) }}" alt="{{ $user->name }}" class="h-8 w-8 object-cover rounded-full mr-2">
-                    <div class="bg-green-100 text-gray-800 p-2 rounded-2xl rounded-bl-none shadow-sm max-w-[80%] w-fit">
-                        ${message.file ? getFileHTML(message.file) : ''}
-                        <p class="text-sm">${message.message}</p>
-                        <small class="block text-right text-[9px]">${new Date(message.created_at).toLocaleTimeString([], {
-					hour: '2-digit',
-					minute: '2-digit',
-				})}</small>
-                    </div>
-                `
-			}
-			chatBox.appendChild(messageElement)
-		})
-	}
+                     @endif
 
-	// Function to generate HTML for the file attachment
-	function getFileHTML(file) {
-		const fileExtension = file.split('.').pop().toLowerCase()
-		let fileHTML = ''
+                     <!-- TEXT -->
+                     @if ($message->message)
+                        <p class="break-words text-sm leading-relaxed">
+                           {{ $message->message }}
+                        </p>
+                     @endif
 
-		if (['jpeg', 'jpg', 'png', 'gif'].includes(fileExtension)) {
-			fileHTML += `<img src="{{ asset('storage/messages/') }}/${file}" alt="Message Image" class="mt-2 max-w-full rounded-lg border border-gray-300" />`
-		} else if (fileExtension === 'pdf') {
-			fileHTML += `<a href="{{ asset('storage/messages/') }}/${file}" target="_blank" class="flex items-center text-blue-500"><ion-icon name="document-outline" size="large"></ion-icon><span class="ml-2">${file}</span></a>`
-		} else if (['doc', 'docx'].includes(fileExtension)) {
-			fileHTML += `<a href="{{ asset('storage/messages/') }}/${file}" target="_blank" class="flex items-center text-blue-500"><ion-icon name="document-text-outline" size="large"></ion-icon><span class="ml-2">${file}</span></a>`
-		} else if (fileExtension === 'rar') {
-			fileHTML += `<a href="{{ asset('storage/messages/') }}/${file}" target="_blank" class="flex items-center text-blue-500"><ion-icon name="library-outline" size="large"></ion-icon><span class="ml-2">${file}</span></a>`
-		} else {
-			fileHTML += `<a href="{{ asset('storage/messages/') }}/${file}" target="_blank" class="flex items-center text-blue-500"><ion-icon name="document-outline" size="large"></ion-icon><span class="ml-2">${file}</span></a>`
-		}
+                     <!-- TIME -->
+                     <div class="mt-1 flex items-center justify-end gap-1 opacity-60">
+                        <span class="ml-6 text-[10px] font-medium tracking-tight">
+                           {{ $message->created_at->format('H:i') }}
+                        </span>
 
-		return fileHTML
-	}
+                        @if ($isSender)
+                           {{-- Added ml-1 as an extra safety for the checkmark spacing --}}
+                           <ion-icon name="{{ $message->status === 'unread' ? 'checkmark' : 'checkmark-done' }}"
+                              class="ml-0.5 text-[11px]"></ion-icon>
+                        @endif
+                     </div>
+                  </div>
+               </div>
+            @endforeach
+         </main>
 
-	// Polling every 5 seconds for new messages
-	setInterval(() => {
-		axios.get('/fetch-messages') // Your defined route for fetching messages
-			.then(response => {
-				updateChatInterface(response.data)
-			})
-			.catch(error => {
-				console.error('Error fetching messages:', error)
-			})
-	}, 10) // Adjust the interval as needed
-</script>
+         <footer class="border-t border-slate-100 bg-white/80 p-4 backdrop-blur-md">
+            <div id="preview-container"
+               class="mb-3 flex hidden items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-3 backdrop-blur-sm">
+               <div id="file-info" class="flex items-center gap-3 overflow-hidden"></div>
+               <button type="button" onclick="clearFile()" class="text-red-500"><ion-icon name="close-circle"
+                     class="text-2xl"></ion-icon></button>
+            </div>
 
+            @php
+               // Define restricted user types
+               $restrictedTypes = ['system', 'admin'];
+               $isRestricted = in_array($user->usertype, $restrictedTypes);
+            @endphp
 
-<script>
-	axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            @if ($isRestricted)
+               {{-- Display informative restricted message --}}
+               <div class="flex items-center justify-center rounded-b-[2rem] border-t border-slate-100 bg-slate-50 p-4">
+                  <div
+                     class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-2 text-slate-400 shadow-sm">
+                     <ion-icon name="information-circle-outline" class="text-lg"></ion-icon>
+                     <span class="text-xs font-black uppercase tracking-widest">Replies are disabled for this
+                        account</span>
+                  </div>
+               </div>
+            @else
+               {{-- Show the active chat form --}}
+               <form id="chat-form"
+                  class="flex items-end gap-3 rounded-b-[2rem] border-t border-slate-100 bg-white p-4">
+                  @csrf
+                  <input type="hidden" name="receiver_id" value="{{ $user->id }}">
 
-	const form = document.querySelector('form')
-	const fileInput = document.getElementById('file-input')
-	const messageInput = document.getElementById('message-input')
-	const imagePreviewContainer = document.getElementById('image-preview')
-	const clearFileButton = document.getElementById('clear-file-button')
-	const sendButton = document.getElementById('send-button') // Include the send button
+                  <div
+                     class="flex flex-1 items-end rounded-[1.5rem] bg-slate-100 px-2 py-1 ring-1 ring-slate-200 transition-all focus-within:bg-white focus-within:shadow-lg focus-within:shadow-blue-50 focus-within:ring-2 focus-within:ring-blue-500">
+                     <label class="cursor-pointer p-2 text-slate-400 transition hover:text-blue-600">
+                        <ion-icon name="add-circle" class="text-2xl"></ion-icon>
+                        <input type="file" name="file" id="file-input" class="hidden">
+                     </label>
 
-	document.getElementById('send-button').addEventListener('click', function() {
-		const messageInput = document.getElementById('message-input')
-		const fileInput = document.getElementById('file-input')
-		const receiverId = document.querySelector('input[name="receiver_id"]').value
+                     <textarea id="message-input" name="message" placeholder="Type a message..."
+                        class="max-h-32 flex-1 resize-none border-none bg-transparent py-3 text-sm text-slate-700 focus:outline-none"
+                        rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+                  </div>
 
-		const formData = new FormData()
-		formData.append('message', messageInput.value)
-		formData.append('receiver_id', receiverId)
-		if (fileInput.files.length > 0) {
-			formData.append('file', fileInput.files[0])
-		}
+                  <button type="submit" id="send-btn"
+                     class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-200 transition duration-200 hover:-rotate-12 hover:bg-blue-700 active:scale-90">
+                     <ion-icon name="send" class="text-xl"></ion-icon>
+                  </button>
+               </form>
+            @endif
 
-		axios.post('/messages', formData, {
-			headers: {
-				'X-Requested-With': 'XMLHttpRequest',
-				'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-			},
-		})
-			.then(function(response) {
-				// Clear the message input and handle success (e.g., append message to chat)
-				messageInput.value = ''
-				// Optionally, update the chat interface with the new message
-			})
-			.catch(function(error) {
-				console.error('Failed to send message:', error)
-				alert('Failed to send message. Please try again.')
-			})
-	})
+            <script>
+               // Auto-resize textarea logic
+               const tx = document.getElementById('message-input');
+               if (tx) {
+                  tx.addEventListener("input", function() {
+                     this.style.height = "auto";
+                     this.style.height = (this.scrollHeight) + "px";
+                  });
+               }
 
-	// Function to update the UI based on the message and file inputs
-	function updateUI() {
-		// Hide the send button if both message and file are empty
-		if (messageInput.value.trim() === '' && fileInput.files.length === 0) {
-			sendButton.classList.add('hidden')
-			sendButton.classList.remove('flex')
-		} else {
-			sendButton.classList.remove('hidden')
-			sendButton.classList.add('flex')
-		}
-	}
+               // Protection for JavaScript submission
+               document.getElementById('chat-form')?.addEventListener('submit', function(e) {
+                  const restricted = @json($isRestricted);
+                  if (restricted) {
+                     e.preventDefault();
+                     alert("You cannot reply to this user type.");
+                  }
+               });
+            </script>
+         </footer>
 
-	// File input change event
-	fileInput.addEventListener('change', function(event) {
-		const file = event.target.files[0]
+      </div>
 
-		// Clear previous file name and preview
-		messageInput.value = ''
-		imagePreviewContainer.innerHTML = ''
+      <script>
+         const chatBox = document.getElementById('chat-box');
+         const chatForm = document.getElementById('chat-form');
+         const fileInput = document.getElementById('file-input');
+         const previewContainer = document.getElementById('preview-container');
+         const fileInfo = document.getElementById('file-info');
+         const messageInput = document.getElementById('message-input');
 
-		// Display the file name and preview if it's an image
-		if (file) {
-			if (file.type.startsWith('image/')) {
-				const reader = new FileReader()
+         let lastMessageId = {{ $messages->last()->id ?? 0 }};
 
-				// Preview the image
-				reader.onload = function(e) {
-					const img = document.createElement('img')
-					img.src = e.target.result
-					img.className = 'h-32 w-32 object-cover rounded-lg' // Adjust styles as needed
-					imagePreviewContainer.appendChild(img)
-				}
+         // Auto-scroll on initial load
+         chatBox.scrollTop = chatBox.scrollHeight;
 
-				reader.readAsDataURL(file)
-				messageInput.value = `${file.name}` // Set the message input to the file name
-			} else {
-				const fileIcon = document.createElement('span')
-				fileIcon.className = 'text-gray-500' // Adjust styles as needed
-				fileIcon.innerText = file.name
-				imagePreviewContainer.appendChild(fileIcon)
-			}
-		}
+         // --- File Preview Logic ---
+         fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
 
-		updateUI() // Update UI to show/hide the send button
-	})
+            previewContainer.classList.remove('hidden');
+            fileInfo.innerHTML = '';
 
-	// Clear file button event
-	clearFileButton.addEventListener('click', clearFile)
+            if (file.type.startsWith('image/')) {
+               const reader = new FileReader();
+               reader.onload = e => {
+                  fileInfo.innerHTML =
+                     `
+                    <img src="${e.target.result}" class="h-10 w-10 object-cover rounded-lg border border-white shadow-sm">
+                    <span class="text-xs font-bold text-slate-500 truncate uppercase tracking-tighter">${file.name}</span>`;
+               };
+               reader.readAsDataURL(file);
+            } else {
+               fileInfo.innerHTML =
+                  `
+                <div class="h-10 w-10 bg-blue-100 text-blue-600 flex items-center justify-center rounded-lg">
+                    <ion-icon name="document" class="text-xl"></ion-icon>
+                </div>
+                <span class="text-xs font-bold text-slate-500 truncate uppercase tracking-tighter">${file.name}</span>`;
+            }
+         });
 
-	// Message input event
-	messageInput.addEventListener('input', function() {
-		updateUI() // Update UI to show/hide the send button
-	})
+         function clearFile() {
+            fileInput.value = '';
+            previewContainer.classList.add('hidden');
+         }
 
-	// Function to clear the selected file and reset the form
-	function clearFile() {
-		fileInput.value = ''
-		imagePreviewContainer.innerHTML = ''
-		messageInput.value = ''
-		updateUI() // Update UI to hide the send button
-	}
-</script>
+         // --- Auto-resize Textarea ---
+         messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+         });
 
-</body>
+         // --- Message Rendering (Smart Scroll) ---
+         function renderMessages(messages) {
+            const newMessages = messages.filter(msg => msg.id > lastMessageId);
+            if (newMessages.length === 0) return;
+
+            newMessages.forEach(msg => {
+               const isSender = msg.sender_id == {{ auth()->id() }};
+               const div = document.createElement('div');
+               div.className = `flex ${isSender ? 'justify-end' : 'justify-start'} message-appear`;
+
+               let fileHtml = '';
+               if (msg.file) {
+                  const ext = msg.file.split('.').pop().toLowerCase();
+                  if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) {
+                     fileHtml =
+                        `<div class="mb-2 rounded-lg overflow-hidden"><img src="/storage/messages/${msg.file}" class="w-full h-auto"></div>`;
+                  } else {
+                     fileHtml = `<a href="/storage/messages/${msg.file}" target="_blank" class="flex items-center gap-2 p-2 bg-black/10 rounded-lg text-xs font-bold mb-2">
+                                    <ion-icon name="document-attach" class="text-lg"></ion-icon><span class="truncate">${msg.file}</span>
+                                </a>`;
+                  }
+               }
+
+               div.innerHTML = `
+                <div class="max-w-[85%] px-4 py-3 shadow-lg ${isSender ? 'msg-out' : 'msg-in'}">
+                    ${fileHtml}
+                    <p class="text-sm">${msg.message || ''}</p>
+                    <div class="flex justify-end mt-1"><span class="text-[9px] opacity-60">${new Date(msg.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span></div>
+                </div>`;
+
+               chatBox.appendChild(div);
+               lastMessageId = msg.id;
+            });
+
+            // Only scroll if we actually added something
+            chatBox.scrollTo({
+               top: chatBox.scrollHeight,
+               behavior: 'smooth'
+            });
+         }
+
+         // --- Form Submission ---
+         chatForm.onsubmit = async (e) => {
+            e.preventDefault();
+            if (!messageInput.value.trim() && !fileInput.files.length) return;
+
+            const formData = new FormData(chatForm);
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.disabled = true;
+
+            try {
+               const res = await axios.post('/messages', formData);
+               messageInput.value = '';
+               messageInput.style.height = 'auto';
+               clearFile();
+               renderMessages([res.data]);
+            } catch (err) {
+               console.error("Submission failed", err);
+            } finally {
+               sendBtn.disabled = false;
+            }
+         };
+
+         // --- Polling ---
+         setInterval(() => {
+            axios.get(`/fetch-messages?user_id={{ $user->id }}&last_id=${lastMessageId}`)
+               .then(res => renderMessages(res.data))
+               .catch(err => console.error("Polling error", err));
+         }, 3000);
+      </script>
+
+   </body>
 
 </html>
