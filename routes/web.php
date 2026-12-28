@@ -218,5 +218,7 @@ Route::middleware(['auth', 'freelancer'])->group(function () {
     Route::delete('/services/{service}', [
         ServiceController::class,
         'destroy',
-    ])->name('services.destroy');
+    ])
+        ->can('delete', 'service')
+        ->name('services.destroy');
 });

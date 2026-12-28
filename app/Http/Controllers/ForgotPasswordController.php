@@ -35,7 +35,7 @@ class ForgotPasswordController extends Controller
 
 		// Send the email with the token
 		Log::info(
-			"Sending password reset email to: {$request->email} with token: {$token}",
+			"Sending password reset email to: {$request->email}",
 		);
 
 		// Send the email

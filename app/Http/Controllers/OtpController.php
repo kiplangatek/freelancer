@@ -70,12 +70,11 @@ class OtpController extends Controller
 		}
 
 		// Generate a new OTP
-		$user->otp = rand(100000, 999999); // 6-digit OTP
+		$user->otp = random_int(100000, 999999); // 6-digit OTP
 		$user->otp_expires_at = now()->addMinutes(5); // OTP valid for 5 minutes
 		$user->save();
 
-		// Log OTP for debugging
-		\Log::info("OTP {$user->otp} sent to {$user->email}");
+		\Log::info("A new OTP was generated for {$user->email}");
 
 		// Send OTP email — pass both $user and $otp
 		try {
