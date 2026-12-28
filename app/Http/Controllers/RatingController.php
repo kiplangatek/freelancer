@@ -2,6 +2,7 @@
 
 	namespace App\Http\Controllers;
 
+	use App\Models\Application;
 	use App\Models\Rating;
 	use Illuminate\Http\Request;
 	use Illuminate\Support\Facades\Auth;
@@ -10,9 +11,6 @@
 	{
 		public function store(Request $request)
 		{
-			// Log the incoming request data
-			\Log::info('Incoming Rating Request:', $request->all());
-
 			// Validate the incoming request
 			$validated = $request->validate([
 				'freelancer_id' => 'required|exists:users,id',
@@ -26,6 +24,19 @@
 			$freelancerId = $validated['freelancer_id'];
 			$serviceId = $validated['service_id'];
 			$applicationId = $validated['application_id'];
+
+			$application = Application::findOrFail($applicationId);
+			if ($application->applicant_id !== $userId) {
+				abort(403, 'You can only rate applications that belong to you.');
+			}
+			if (
+				$application->freelancer_id !== $freelancerId
+				|| $application->service_id !== $serviceId
+				|| !$application->status
+				|| !$application->client_status
+			) {
+				abort(422, 'This application is not eligible for rating.');
+			}
 
 			// Prevent users from rating themselves
 			if ($userId == $freelancerId) {

@@ -236,6 +236,10 @@ class ServiceController extends BaseController
 	public function destroy(Service $service)
 	{
 		try {
+			if ($service->freelancer_id !== Auth::id()) {
+				abort(403);
+			}
+
 			DB::beginTransaction();
 
 			if ($service->applications()->exists()) {

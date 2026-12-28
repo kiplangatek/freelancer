@@ -44,12 +44,18 @@ class RegisterController extends Controller
 				},
 			],
 			'email' => ['required', 'email', 'max:254', 'unique:users,email'],
-			'usertype' => ['required'],
+			'usertype' => ['required', Rule::in(['client', 'freelancer'])],
 			'photo' => ['nullable', 'mimes:png,jpg,webp,jpeg'],
 			'password' => ['required', Password::min(8), 'confirmed'],
 		]);
 
-		$details = $request->all();
+		$details = $request->safe()->only([
+			'name',
+			'username',
+			'email',
+			'photo',
+			'password',
+		]);
 
 		// Handle photo upload
 		if ($image = $request->file('photo')) {
@@ -64,7 +70,7 @@ class RegisterController extends Controller
 		}
 
 		// Generate OTP and set expiration time
-		$otp = rand(100000, 999999);
+		$otp = random_int(100000, 999999);
 		$details['otp'] = $otp;
 		$details['otp_expires_at'] = now()->addMinutes(10);
 
@@ -72,7 +78,9 @@ class RegisterController extends Controller
 		$details['password'] = bcrypt($details['password']);
 
 		// Create the user
-		$user = User::create($details);
+		$user = new User($details);
+		$user->usertype = $request->validated('usertype');
+		$user->save();
 
 		Mail::to($user->email)->send(new OtpMail($user, $otp));
 

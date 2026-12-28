@@ -22,7 +22,6 @@
 			'username',
 			'email',
 			'password',
-			'usertype',
 			'photo',
 			'email_verified_at',
 			'otp',

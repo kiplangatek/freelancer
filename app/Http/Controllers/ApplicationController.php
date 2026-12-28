@@ -40,6 +40,15 @@
 				abort(404); // or handle the case where the application is not found
 			}
 
+			$user = Auth::user();
+			if (
+				$user->usertype !== 'admin'
+				&& $application->applicant_id !== $user->id
+				&& $application->freelancer_id !== $user->id
+			) {
+				abort(403);
+			}
+
 			// Get the freelancer from the service associated with the application
 			$freelancer = $application->service->freelancer;
 
@@ -77,6 +86,10 @@
 
 		public function cancel(Application $application)
 		{
+			if ($application->applicant_id !== Auth::id()) {
+				abort(403);
+			}
+
 			$application->delete();
 
 			return redirect()->route('services.my')->with('status', 'Application cancelled successfully.');
@@ -85,6 +98,10 @@
 		public function complete($id)
 		{
 			$application = Application::findOrFail($id);
+			if ($application->freelancer_id !== Auth::id()) {
+				abort(403);
+			}
+
 			// Toggle the status: if it's true (completed), set it to false (incomplete), and vice versa
 			$application->status = !$application->status;
 			$application->save();
@@ -97,6 +114,13 @@
 		public function approveCompleted($id)
 		{
 			$application = Application::findOrFail($id);
+			if ($application->applicant_id !== Auth::id()) {
+				abort(403);
+			}
+			if (!$application->status) {
+				abort(422, 'The freelancer must complete the application first.');
+			}
+
 			$application->client_status = 1;
 			$application->save();
 

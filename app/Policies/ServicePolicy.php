@@ -26,6 +26,11 @@
 			return $user->id === $service->freelancer_id;
 		}
 
+		public function delete(User $user, Service $service)
+		{
+			return $user->id === $service->freelancer_id;
+		}
+
 		public function __construct()
 		{
 			//
